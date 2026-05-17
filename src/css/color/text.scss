@@ -1,0 +1,5 @@
+@use "@css/base/_color" as color;
+
+.text-lightgray {
+    color: color.$solid-lightdark;
+}

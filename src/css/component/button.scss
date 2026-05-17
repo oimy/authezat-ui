@@ -1,55 +1,63 @@
 @use "@css/base/_color" as color;
 
 button {
-  --button-color: #{color.$solid-dark};
-  --button-background-color: #{color.$solid-white};
-  --button-font-size: 20px;
+    --button-color: #{color.$solid-dark};
+    --button-background-color: #{color.$solid-white};
+    --button-font-size: 20px;
 
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 15px 12px;
-  color: var(--button-color);
-  background-color: var(--button-background-color);
-  box-shadow: 0 4px 10px #0000000D;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  font-size: var(--button-font-size);
-  cursor: pointer;
-  transition: .4s cubic-bezier(0, .35, .5, 1);
-  transition-property: background-color, box-shadow;
+    min-width: fit-content;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px 15px;
+    color: var(--button-color);
+    background-color: var(--button-background-color);
+    box-shadow: 0 4px 10px #0000000d;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: var(--button-font-size);
+    cursor: pointer;
+    transition: 0.4s cubic-bezier(0, 0.35, 0.5, 1);
+    transition-property: background-color, box-shadow;
 }
 
 button:hover:not(button:disabled) {
-  filter: brightness(0.99);
-  transition: none;
+    filter: brightness(0.99);
+    transition: none;
 }
 
 button:active:not(button:disabled) {
-  filter: brightness(0.98);
-  box-shadow: none;
+    filter: brightness(0.98);
+    box-shadow: none;
 }
 
 button:disabled {
-  --button-background-color: #{color.$solid-shallowgray};
-  --button-color: #{color.$solid-gray};
+    --button-background-color: #{color.$solid-shallowgray};
+    --button-color: #{color.$solid-gray};
 
-  box-shadow: none;
-  cursor: not-allowed;
+    box-shadow: none;
+    cursor: not-allowed;
 }
 
 button.large {
-  --button-font-size: 16px;
+    --button-font-size: 16px;
 
-  min-width: 300px;
-  padding: 15px 15px;
-  box-shadow: 0 3px 8px #0000000D;
+    min-width: 300px;
+    padding: 15px 15px;
+    box-shadow: 0 3px 8px #0000000d;
 }
 
 button.small {
-  --button-font-size: 14px;
+    --button-font-size: 14px;
 
-  padding: 10px 5px;
-  box-shadow: 0 2px 7px #0000000D;
+    padding: 5px 10px;
+    box-shadow: 0 2px 7px #0000000d;
+}
+
+button.shadow-none {
+    box-shadow: none;
+}
+
+button.p-fit {
+    padding: 0;
 }

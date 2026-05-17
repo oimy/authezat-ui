@@ -1,0 +1,38 @@
+@use "@css/base/_timing" as timing;
+
+$sidebar-width: 1024px;
+
+.sidebar {
+    width: $sidebar-width;
+    position: fixed;
+    top: 0;
+    right: 0;
+    background-color: white;
+    box-shadow: 0px -15px 50px rgba(0, 0, 0, 0.05);
+}
+
+.open {
+    animation: open-sidebar 0.4s timing.$power0 forwards;
+}
+
+.close {
+    animation: close-sidebar 0.4s timing.$power0 forwards;
+}
+
+@keyframes open-sidebar {
+    from {
+        transform: translateX($sidebar-width);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes close-sidebar {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX($sidebar-width);
+    }
+}

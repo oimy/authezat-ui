@@ -1,0 +1,530 @@
+{
+    "openapi": "3.1.0",
+    "info": { "title": "OpenAPI definition", "version": "v0" },
+    "servers": [{ "url": "http://localhost:8080", "description": "Generated server url" }],
+    "paths": {
+        "/session/sessions": {
+            "get": {
+                "tags": ["session-controller"],
+                "operationId": "findBySessionKey",
+                "parameters": [
+                    { "name": "sessionKey", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "$ref": "#/components/schemas/SessionPayload" } } }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["session-controller"],
+                "operationId": "clearAndSave",
+                "requestBody": {
+                    "content": {
+                        "application/json": { "schema": { "$ref": "#/components/schemas/SessionSavePayload" } }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "$ref": "#/components/schemas/SessionPayload" } } }
+                    }
+                }
+            }
+        },
+        "/server/servers/{serverSrl}/endpoints": {
+            "get": {
+                "tags": ["server-controller"],
+                "operationId": "findAllEndpointsByServerSrl",
+                "parameters": [
+                    {
+                        "name": "serverSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    },
+                    { "name": "accessedBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": { "$ref": "#/components/schemas/EndpointPayload" }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["server-controller"],
+                "operationId": "saveEndpoints",
+                "parameters": [
+                    {
+                        "name": "serverSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    },
+                    { "name": "createdBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "array",
+                                "items": { "$ref": "#/components/schemas/EndpointSavePayload" }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": { "200": { "description": "OK" } }
+            }
+        },
+        "/server/endpoints/{endpointSrl}/roles/{roleSrl}": {
+            "post": {
+                "tags": ["endpoint-controller"],
+                "operationId": "addRole",
+                "parameters": [
+                    {
+                        "name": "endpointSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    },
+                    {
+                        "name": "roleSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    },
+                    { "name": "addedBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": { "200": { "description": "OK" } }
+            },
+            "delete": {
+                "tags": ["endpoint-controller"],
+                "operationId": "removeRole",
+                "parameters": [
+                    {
+                        "name": "endpointSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    },
+                    {
+                        "name": "roleSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    },
+                    { "name": "removedBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": { "200": { "description": "OK" } }
+            }
+        },
+        "/account/users": {
+            "post": {
+                "tags": ["user-controller"],
+                "operationId": "save",
+                "requestBody": {
+                    "content": {
+                        "application/json": { "schema": { "$ref": "#/components/schemas/AccountSavePayload" } }
+                    },
+                    "required": true
+                },
+                "responses": { "200": { "description": "OK" } }
+            }
+        },
+        "/access/roles": {
+            "get": {
+                "tags": ["role-controller"],
+                "operationId": "findAll",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/RolePayload" } }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": ["role-controller"],
+                "operationId": "save_1",
+                "parameters": [
+                    { "name": "createdBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "requestBody": {
+                    "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RoleSavePayload" } } },
+                    "required": true
+                },
+                "responses": { "200": { "description": "OK" } }
+            }
+        },
+        "/access/roles/{roleSrl}/requests": {
+            "post": {
+                "tags": ["role-user-request-controller"],
+                "operationId": "save_2",
+                "parameters": [
+                    {
+                        "name": "roleSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    },
+                    { "name": "createdBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": { "schema": { "$ref": "#/components/schemas/RoleUserRequestSavePayload" } }
+                    },
+                    "required": true
+                },
+                "responses": { "200": { "description": "OK" } }
+            }
+        },
+        "/access/roles/requests/{requestSrl}/reject": {
+            "patch": {
+                "tags": ["role-user-request-controller"],
+                "operationId": "reject",
+                "parameters": [
+                    {
+                        "name": "requestSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    },
+                    { "name": "reason", "in": "query", "required": true, "schema": { "type": "string" } },
+                    { "name": "rejectedBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": { "200": { "description": "OK" } }
+            }
+        },
+        "/access/roles/requests/{requestSrl}/approve": {
+            "patch": {
+                "tags": ["role-user-request-controller"],
+                "operationId": "accept",
+                "parameters": [
+                    {
+                        "name": "requestSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    },
+                    { "name": "acceptedBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": { "200": { "description": "OK" } }
+            }
+        },
+        "/server/servers": {
+            "get": {
+                "tags": ["server-controller"],
+                "operationId": "findAll_1",
+                "parameters": [
+                    { "name": "accessedBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/ServerPayload" } }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/server/endpoints": {
+            "get": {
+                "tags": ["endpoint-controller"],
+                "operationId": "findAllByModifiedAtGreaterThenFetchRole",
+                "parameters": [
+                    {
+                        "name": "afterModifiedAt",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string", "format": "date-time" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": { "$ref": "#/components/schemas/EndpointPayload" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/server/endpoints/{endpointSrl}/roles": {
+            "get": {
+                "tags": ["endpoint-controller"],
+                "operationId": "getRolesBySrl",
+                "parameters": [
+                    {
+                        "name": "endpointSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/RolePayload" } }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/account/users/{userSrl}": {
+            "get": {
+                "tags": ["user-controller"],
+                "operationId": "findBySrl",
+                "parameters": [
+                    {
+                        "name": "userSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": { "*/*": { "schema": { "$ref": "#/components/schemas/UserPayload" } } }
+                    }
+                }
+            }
+        },
+        "/account/users/{userSrl}/roles": {
+            "get": {
+                "tags": ["user-controller"],
+                "operationId": "getRolesBySrl_1",
+                "parameters": [
+                    {
+                        "name": "userSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/RolePayload" } }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/access/roles/self": {
+            "get": {
+                "tags": ["role-controller"],
+                "operationId": "findAllByAccessedBy",
+                "parameters": [
+                    { "name": "accessedBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/RolePayload" } }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/access/roles/requests/outbound": {
+            "get": {
+                "tags": ["role-user-request-controller"],
+                "operationId": "getOutboundRequests",
+                "parameters": [
+                    {
+                        "name": "statuses",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": { "type": "string", "enum": ["PENDING", "APPROVE", "REJECT"] },
+                            "uniqueItems": true
+                        }
+                    },
+                    { "name": "accessedBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": { "$ref": "#/components/schemas/RoleUserRequestPayload" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/access/roles/requests/inbound": {
+            "get": {
+                "tags": ["role-user-request-controller"],
+                "operationId": "getInboundRequests",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": true,
+                        "schema": { "type": "string", "enum": ["PENDING", "APPROVE", "REJECT"] }
+                    },
+                    { "name": "accessedBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": { "$ref": "#/components/schemas/RoleUserRequestFetchUserPayload" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/access/roles/requests/{requestSrl}": {
+            "delete": {
+                "tags": ["role-user-request-controller"],
+                "operationId": "delete",
+                "parameters": [
+                    {
+                        "name": "requestSrl",
+                        "in": "path",
+                        "required": true,
+                        "schema": { "type": "integer", "format": "int64" }
+                    },
+                    { "name": "deletedBy", "in": "query", "required": true, "schema": { "type": "string" } }
+                ],
+                "responses": { "200": { "description": "OK" } }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "SessionSavePayload": {
+                "type": "object",
+                "properties": {
+                    "username": { "type": "string", "minLength": 1 },
+                    "password": { "type": "string", "maxLength": 64, "minLength": 8 }
+                },
+                "required": ["password", "username"]
+            },
+            "SessionPayload": {
+                "type": "object",
+                "properties": {
+                    "sessionKey": { "type": "string" },
+                    "expiredAt": { "type": "string", "format": "date-time" },
+                    "userSrl": { "type": "integer", "format": "int64" }
+                }
+            },
+            "EndpointSavePayload": {
+                "type": "object",
+                "properties": {
+                    "method": { "type": "string", "enum": ["GET", "POST", "PUT", "DELETE", "PATCH"] },
+                    "path": { "type": "string" }
+                }
+            },
+            "AccountSavePayload": {
+                "type": "object",
+                "properties": {
+                    "username": { "type": "string", "minLength": 1 },
+                    "password": { "type": "string", "maxLength": 64, "minLength": 8 },
+                    "name": { "type": "string", "minLength": 1 },
+                    "email": { "type": "string", "minLength": 1 }
+                },
+                "required": ["email", "name", "password", "username"]
+            },
+            "RoleSavePayload": { "type": "object", "properties": { "name": { "type": "string" } } },
+            "RoleUserRequestSavePayload": {
+                "type": "object",
+                "properties": {
+                    "accessType": { "type": "string", "enum": ["SERVER", "ROLE"] },
+                    "content": { "type": "string" }
+                }
+            },
+            "ServerPayload": {
+                "type": "object",
+                "properties": {
+                    "srl": { "type": "integer", "format": "int64" },
+                    "name": { "type": "string" },
+                    "url": { "type": "string" },
+                    "version": { "type": "integer", "format": "int32" }
+                }
+            },
+            "EndpointPayload": {
+                "type": "object",
+                "properties": {
+                    "srl": { "type": "integer", "format": "int64" },
+                    "serverSrl": { "type": "integer", "format": "int64" },
+                    "method": { "type": "string", "enum": ["GET", "POST", "PUT", "DELETE", "PATCH"] },
+                    "path": { "type": "string" },
+                    "roles": { "type": "array", "items": { "$ref": "#/components/schemas/RolePayload" } }
+                }
+            },
+            "RolePayload": {
+                "type": "object",
+                "properties": { "srl": { "type": "integer", "format": "int64" }, "name": { "type": "string" } }
+            },
+            "UserPayload": { "type": "object", "properties": { "name": { "type": "string" } } },
+            "RoleUserRequestPayload": {
+                "type": "object",
+                "properties": {
+                    "srl": { "type": "integer", "format": "int64" },
+                    "roleSrl": { "type": "integer", "format": "int64" },
+                    "accessType": { "type": "string", "enum": ["SERVER", "ROLE"] },
+                    "content": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "APPROVE", "REJECT"] },
+                    "reason": { "type": "string" }
+                }
+            },
+            "RoleUserRequestFetchUserPayload": {
+                "type": "object",
+                "properties": {
+                    "srl": { "type": "integer", "format": "int64" },
+                    "roleSrl": { "type": "integer", "format": "int64" },
+                    "userName": { "type": "string" },
+                    "accessType": { "type": "string", "enum": ["SERVER", "ROLE"] },
+                    "content": { "type": "string" },
+                    "status": { "type": "string", "enum": ["PENDING", "APPROVE", "REJECT"] },
+                    "reason": { "type": "string" }
+                }
+            }
+        }
+    }
+}

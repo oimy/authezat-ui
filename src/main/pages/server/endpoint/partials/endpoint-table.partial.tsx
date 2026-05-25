@@ -4,6 +4,7 @@ import PlusIcon from "@assets/icon/plus.svg?react";
 import { useState } from "react";
 import useRequest from "../../../../hooks/use-request";
 import styles from "./endpoint-table.module.scss";
+import clsx from "clsx";
 
 const INITIAL_ENDPOINT_SAVE: EndpointSave = {
     method: "",
@@ -13,11 +14,13 @@ const INITIAL_ENDPOINT_SAVE: EndpointSave = {
 export default function EndpointTablePartial({
     server,
     endpoints,
+    isOpenSidebar,
     onCreateEndpoint,
     onSelectEndpoint,
 }: {
     server: Server;
     endpoints: Endpoint[];
+    isOpenSidebar?: boolean;
     onCreateEndpoint: () => void;
     onSelectEndpoint: (endpoint: Endpoint) => void;
 }) {
@@ -28,9 +31,9 @@ export default function EndpointTablePartial({
             case "POST":
                 return "#10B981";
             case "PUT":
-                return "#8B5CF6";
+                return "#EBAA73";
             case "PATCH":
-                return "#3B82F6";
+                return "#B797DC";
             case "DELETE":
                 return "#EF4444";
         }
@@ -58,8 +61,8 @@ export default function EndpointTablePartial({
     };
 
     return (
-        <article className={"w-full flex flex-col gap-2"}>
-            <table className={"border-separate border-spacing-y-2"}>
+        <article className={clsx("w-full flex flex-col gap-2", isOpenSidebar ? styles.move : styles.stay)}>
+            <table>
                 <thead className={"invisible"}>
                     <tr>
                         <th className={"w-24"}></th>
@@ -67,19 +70,28 @@ export default function EndpointTablePartial({
                     </tr>
                 </thead>
                 <tbody>
-                    {endpoints.map((endpoint) => (
-                        <tr className={styles.endpointRow} onClick={() => onSelectEndpoint(endpoint)}>
-                            <td>
-                                <p
-                                    className={"w-20 py-1 text-sm text-center text-white font-semibold rounded-full"}
-                                    style={{ backgroundColor: getMethodColor(endpoint.method) }}>
-                                    {endpoint.method}
-                                </p>
-                            </td>
-                            <td>{endpoint.path}</td>
-                        </tr>
-                    ))}
-                    {toggleCreateEndpoint ?
+                    {endpoints
+                        .sort((a, b) => a.path.localeCompare(b.path))
+                        .map((endpoint) => (
+                            <tr
+                                key={endpoint.srl}
+                                className={styles.endpointRow}
+                                onClick={() => onSelectEndpoint(endpoint)}
+                            >
+                                <td>
+                                    <p
+                                        className={
+                                            "w-20 py-1 text-sm text-center text-white font-semibold rounded-full"
+                                        }
+                                        style={{ backgroundColor: getMethodColor(endpoint.method) }}
+                                    >
+                                        {endpoint.method}
+                                    </p>
+                                </td>
+                                <td>{endpoint.path}</td>
+                            </tr>
+                        ))}
+                    {toggleCreateEndpoint ? (
                         <tr>
                             <td className={"px-2"}>
                                 <input
@@ -111,14 +123,15 @@ export default function EndpointTablePartial({
                                 </button>
                             </td>
                         </tr>
-                    :   <tr>
+                    ) : (
+                        <tr>
                             <td className={"px-4"} colSpan={3}>
                                 <button onClick={handleToggleNewEndpoint}>
                                     <PlusIcon className={"w-4"} />
                                 </button>
                             </td>
                         </tr>
-                    }
+                    )}
                 </tbody>
             </table>
         </article>

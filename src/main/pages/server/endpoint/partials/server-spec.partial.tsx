@@ -8,8 +8,10 @@ export default function ServerSpecPartial({ server, endpointCount }: { server: S
                     <p className={"text-2xl font-medium"}>기본</p>
                     <table className="border-separate border-spacing-y-2">
                         <thead>
-                            <th className="w-24"></th>
-                            <th></th>
+                            <tr>
+                                <th className="w-24"></th>
+                                <th></th>
+                            </tr>
                         </thead>
                         <tbody>
                             <tr>
@@ -31,8 +33,10 @@ export default function ServerSpecPartial({ server, endpointCount }: { server: S
                     <p className={"text-2xl font-medium"}>통계</p>
                     <table className="border-separate border-spacing-y-2">
                         <thead>
-                            <th className="w-24"></th>
-                            <th></th>
+                            <tr>
+                                <th className="w-24"></th>
+                                <th></th>
+                            </tr>
                         </thead>
                         <tbody>
                             <tr>

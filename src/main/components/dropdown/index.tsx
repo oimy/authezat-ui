@@ -1,65 +1,86 @@
-import DropdownAfterSvg from "@assets/icon/dropdown-after.svg?react";
 import clsx from "clsx";
 import { useState } from "react";
 import styles from "./index.module.scss";
 import sizeStyles from "./size.module.scss";
+import DropdownAfterSvg from "@assets/icon/dropdown-after.svg?react";
 
-export interface SelectOption<T> {
-    value: T;
+export interface SelectOption<K> {
+    value: K;
     label: string;
 }
 
 export default function Dropdown<K extends string | number>({
     options,
+    value,
+    onSelect,
     size,
     placeholder = "-",
-    onSelect,
+
     className,
 }: {
     options: SelectOption<K>[];
-    size: "exlarge" | "large";
+    value?: K;
+    onSelect: (key?: K) => void;
+    size: "exlarge" | "large" | "medium";
     placeholder?: string;
-    onSelect: (value: K) => void;
     className?: string;
 }) {
     const [isOpen, setIsOpen] = useState<boolean>(false);
-    const [selectedOption, setSelectedOption] = useState<SelectOption<K>>();
+    const currentOption = options.find((option) => option.value === value);
 
     return (
-        <div className={clsx("inline-grid relative", className)}>
-            <div className={"hidden h-0 pointer-events-none overflow-hidden"} aria-hidden={"true"}>
+        <div className={clsx("inline-grid relative h-fit", className)}>
+            <div className={"invisible h-0 pointer-events-none"} aria-hidden={"true"}>
                 {options.map((option, index) => (
-                    <div key={index} className={clsx("flex flex-row px-15", sizeStyles[size + "-label"], styles.label)}>
+                    <div key={index} className={clsx("flex flex-row", sizeStyles[size + "-expansion"])}>
                         <span>{option.label}</span>
                     </div>
                 ))}
             </div>
             <div
                 className={clsx(
-                    "flex flex-row items-center justify-between cursor-pointer rounded-xl py-4 px-7",
-                    styles.selectContainer,
+                    "flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-gray-100",
                 )}
-                onClick={() => setIsOpen(!isOpen)}>
-                <span className={clsx("me-5", sizeStyles[size + "-label"])}>
-                    {selectedOption ? selectedOption.label : placeholder}
+                onClick={() => setIsOpen(!isOpen)}
+            >
+                <span className={clsx("", sizeStyles[size + "-option"])}>
+                    {currentOption ? currentOption.label : placeholder}
                 </span>
                 <DropdownAfterSvg className={clsx(isOpen ? styles.rotate : styles.stay, sizeStyles[size + "-icon"])} />
             </div>
-            <div className={clsx("w-full absolute top-18 left-0 bg-white", isOpen ? styles.appear : styles.disappear)}>
+            <div
+                className={clsx(
+                    "w-full absolute bg-white z-10 rounded-xl",
+                    sizeStyles[size + "-options"],
+                    isOpen ? styles.appear : styles.disappear,
+                )}
+            >
                 <ul className={"option w-full rounded-xl"}>
+                    <li
+                        className={clsx(
+                            "w-full rounded-xl hover:bg-gray-100 cursor-pointer",
+                            sizeStyles[size + "-option"],
+                        )}
+                        key={""}
+                        onClick={() => {
+                            onSelect(undefined);
+                            setIsOpen(false);
+                        }}
+                    >
+                        -
+                    </li>
                     {options.map((option) => (
                         <li
                             className={clsx(
-                                "w-full my-2 py-3 ps-7 rounded-xl",
+                                "w-full rounded-xl hover:bg-gray-100 cursor-pointer",
                                 sizeStyles[size + "-option"],
-                                styles.option,
                             )}
                             key={String(option.value)}
                             onClick={() => {
-                                setSelectedOption(option);
                                 onSelect(option.value);
                                 setIsOpen(false);
-                            }}>
+                            }}
+                        >
                             {option.label}
                         </li>
                     ))}

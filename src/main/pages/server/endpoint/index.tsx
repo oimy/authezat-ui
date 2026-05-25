@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import EndpointSidebarPartial from "./partials/endpoint-sidebar.partial.tsx";
 import EndpointTablePartial from "./partials/endpoint-table.partial.tsx";
 import ServerSelectPartial from "./partials/server-select.partial.tsx";
-import ServerSpecPartial from "./partials/server-spec.partial.tsx";
+import EndpointStudioPartial from "./partials/endpoint-studio.partial.tsx";
 
 export default function EndpointPage() {
     const [servers, setServers] = useState<Server[]>([]);
@@ -33,14 +33,15 @@ export default function EndpointPage() {
         <section>
             <ServerSelectPartial servers={servers} onSelectServer={setSelectedServer} />
             {selectedServer && (
-                <div className="flex flex-row">
+                <div className="grid grid-cols-2 gap-10" style={{ gridTemplateColumns: "3fr 2fr" }}>
                     <EndpointTablePartial
                         server={selectedServer}
                         endpoints={endpoints}
+                        isOpenSidebar={!!selectedEndpoint}
                         onCreateEndpoint={handleCreateEndpoint}
                         onSelectEndpoint={setSelectedEndpoint}
                     />
-                    <ServerSpecPartial server={selectedServer} endpointCount={endpoints.length} />
+                    <EndpointStudioPartial endpoints={endpoints} />
                 </div>
             )}
             {<EndpointSidebarPartial endpoint={selectedEndpoint} onClose={() => setSelectedEndpoint(undefined)} />}

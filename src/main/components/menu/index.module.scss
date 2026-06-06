@@ -1,0 +1,22 @@
+.menu-item {
+    fill: #333333;
+}
+
+.menu-item:hover {
+    width: fit-content;
+    background-color: #333333;
+    fill: white;
+    color: white;
+}
+
+.menu-item:hover .menu-title {
+    width: fit-content;
+    margin-left: 8px;
+    margin-right: 16px;
+    visibility: visible;
+}
+
+.active {
+    fill: white;
+    background-color: #41c993 !important;
+}

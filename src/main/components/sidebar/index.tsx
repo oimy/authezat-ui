@@ -5,25 +5,23 @@ import styles from "./index.module.scss";
 
 export default function Sidebar({
     title,
-    open,
     onClose,
     children,
 }: {
     title: string;
-    open: boolean;
     onClose: () => void;
     children: ReactNode;
 }) {
     return (
-        <aside className={clsx("h-full flex flex-col", styles.sidebar, open ? styles.open : styles.close)}>
+        <aside className={clsx(styles.sidebar)}>
             <div className="w-full h-16 flex flex-row justify-start items-center p-5 gap-3">
                 <button className="small h-fit" style={{ boxShadow: "none" }} onClick={onClose}>
                     <AnglesRightSvg />
                 </button>
                 <div className="h-full" style={{ borderRight: "0.5px solid #ccc" }}></div>
-                <span className="text-lightgray">{title}</span>
+                <span className="text-gray-777">{title}</span>
             </div>
-            <div className="w-full">{children}</div>
+            <div className="px-10">{children}</div>
         </aside>
     );
 }

@@ -1,8 +1,38 @@
+@use "@css/base/_timing" as timing;
+
 .endpoint-row:hover {
-  background-color: #f9f9f9;
-  cursor: pointer;
+    background-color: #f9f9f9;
+    cursor: pointer;
 }
 
 .endpoint-row:active {
-  background-color:  #f0f0f0;
+    background-color: #f0f0f0;
+}
+
+$move-distance: 100px;
+
+.move {
+    animation: move-left 0.4s timing.$power1 forwards;
+}
+
+.stay {
+    animation: move-center 0.4s timing.$power1 forwards;
+}
+
+@keyframes move-left {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-$move-distance);
+    }
+}
+
+@keyframes move-center {
+    from {
+        transform: translateX(-$move-distance);
+    }
+    to {
+        transform: translateX(0);
+    }
 }

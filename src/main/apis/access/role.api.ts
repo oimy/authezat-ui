@@ -1,12 +1,25 @@
-import {AuthezatApiRequestBuilder} from "../base/api-request.instance.ts";
-import type {Role} from "./models.ts";
+import { AuthezatApiRequestBuilder } from '../base/api-request.instance.ts';
+import { Role, RoleSave } from './role.models.ts';
 
 export const getRolesByEndpointSrl = AuthezatApiRequestBuilder()
-    .setPath<{ endpointSrl: number }>(({endpointSrl}) => `/server/endpoints/${endpointSrl}/roles`)
+    .setPath<{ endpointSrl: number }>(({ endpointSrl }) => `/server/endpoints/${endpointSrl}/roles`)
     .setResponse<Role[]>()
     .build();
 
 export const getAllRoles = AuthezatApiRequestBuilder()
     .setPath(() => `/access/roles`)
     .setResponse<Role[]>()
+    .build();
+
+export const getSelfRoles = AuthezatApiRequestBuilder()
+    .setPath(() => `/access/roles/self`)
+    .setResponse<Role[]>()
+    .setAudit('access')
+    .build();
+
+export const postRole = AuthezatApiRequestBuilder()
+    .setMethod('POST')
+    .setPath(() => `/access/roles`)
+    .setBody<RoleSave>()
+    .setAudit('create')
     .build();

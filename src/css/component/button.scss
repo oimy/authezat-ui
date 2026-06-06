@@ -1,7 +1,7 @@
 @use "@css/base/_color" as color;
 
 button {
-    --button-color: #{color.$solid-dark};
+    --button-color: #{color.$solid-black};
     --button-background-color: #{color.$solid-white};
     --button-font-size: 20px;
 
@@ -32,11 +32,10 @@ button:active:not(button:disabled) {
 }
 
 button:disabled {
-    --button-background-color: #{color.$solid-shallowgray};
-    --button-color: #{color.$solid-gray};
-
     box-shadow: none;
     cursor: not-allowed;
+    color: color.$solid-deepgray;
+    background-color: color.$solid-shallowgray;
 }
 
 button.large {
@@ -60,4 +59,14 @@ button.shadow-none {
 
 button.p-fit {
     padding: 0;
+}
+
+button.is-green {
+    --button-background-color: #{color.$pastel-green};
+    --button-color: #{color.$solid-white};
+}
+
+button.is-red {
+    --button-background-color: #{color.$pastel-red};
+    --button-color: #{color.$solid-white};
 }

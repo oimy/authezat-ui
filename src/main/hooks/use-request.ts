@@ -1,13 +1,13 @@
-import { useCallback, useState } from "react";
-import type {ApiRequest, ApiRequestArgumentType} from "../apis/base/models.ts";
+import { useCallback, useState } from 'react';
+import type { ApiRequest, ApiRequestArgumentType } from '../apis/base/api-request.models.ts';
 
 interface FetchRequest<P extends Record<string, unknown>, Q, B, D> {
     loading: boolean;
     fetch: (config: ApiRequestArgumentType<P, Q, B>) => Promise<D>;
 }
 
-export default  <P extends Record<string, unknown>, Q, B, D>(
-    apiRequest: ApiRequest<P, Q, B, D>
+export default <P extends Record<string, unknown>, Q, B, D>(
+    apiRequest: ApiRequest<P, Q, B, D>,
 ): FetchRequest<P, Q, B, D> => {
     const [loading, setLoading] = useState(false);
 
@@ -21,7 +21,7 @@ export default  <P extends Record<string, unknown>, Q, B, D>(
                 setLoading(false);
             }
         },
-        [apiRequest]
+        [apiRequest],
     );
 
     return {

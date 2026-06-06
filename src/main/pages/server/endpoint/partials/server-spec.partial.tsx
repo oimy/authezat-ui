@@ -1,15 +1,17 @@
-import type { Server } from "@apis/server/models";
+import type { Server } from '@apis/server/server.models';
 
 export default function ServerSpecPartial({ server, endpointCount }: { server: Server; endpointCount: number }) {
     return (
         server && (
-            <article className={"w-lg flex flex-col ps-12 gap-10"}>
+            <article className={'w-lg flex flex-col ps-12 gap-10'}>
                 <div>
-                    <p className={"text-2xl font-medium"}>기본</p>
+                    <p className={'text-2xl font-medium'}>기본</p>
                     <table className="border-separate border-spacing-y-2">
                         <thead>
-                            <th className="w-24"></th>
-                            <th></th>
+                            <tr>
+                                <th className="w-24"></th>
+                                <th></th>
+                            </tr>
                         </thead>
                         <tbody>
                             <tr>
@@ -28,11 +30,13 @@ export default function ServerSpecPartial({ server, endpointCount }: { server: S
                     </table>
                 </div>
                 <div>
-                    <p className={"text-2xl font-medium"}>통계</p>
+                    <p className={'text-2xl font-medium'}>통계</p>
                     <table className="border-separate border-spacing-y-2">
                         <thead>
-                            <th className="w-24"></th>
-                            <th></th>
+                            <tr>
+                                <th className="w-24"></th>
+                                <th></th>
+                            </tr>
                         </thead>
                         <tbody>
                             <tr>

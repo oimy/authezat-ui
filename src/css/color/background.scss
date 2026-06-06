@@ -1,0 +1,17 @@
+@use "@css/base/_color" as color;
+
+.bg-green-pastel {
+    background-color: color.$pastel-green;
+}
+
+.bg-red-pastel {
+    background-color: color.$pastel-red;
+}
+
+.bg-dark {
+    background-color: color.$solid-dark;
+}
+
+.text-gray-777 {
+    color: #777777;
+}

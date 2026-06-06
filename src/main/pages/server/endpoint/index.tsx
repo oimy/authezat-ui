@@ -1,12 +1,14 @@
-import { getEndpointsByServerSrl, getServers } from "@apis/server/endpoint.api.ts";
-import type { Endpoint, Server } from "@apis/server/models.ts";
-import useMount from "@hooks/use-mount.ts";
-import useRequest from "@hooks/use-request.ts";
-import { useEffect, useState } from "react";
-import EndpointSidebarPartial from "./partials/endpoint-sidebar.partial.tsx";
-import EndpointTablePartial from "./partials/endpoint-table.partial.tsx";
-import ServerSelectPartial from "./partials/server-select.partial.tsx";
-import ServerSpecPartial from "./partials/server-spec.partial.tsx";
+import { getEndpointsByServerSrl } from '@apis/server/endpoint.api.ts';
+import { Endpoint } from '@apis/server/endpoint.models.ts';
+import { getServers } from '@apis/server/server.api.ts';
+import type { Server } from '@apis/server/server.models.ts';
+import useMount from '@hooks/use-mount.ts';
+import useRequest from '@hooks/use-request.ts';
+import { useEffect, useState } from 'react';
+import EndpointSidebarPartial from './partials/endpoint-sidebar.partial.tsx';
+import EndpointStudioPartial from './partials/endpoint-studio.partial.tsx';
+import EndpointTablePartial from './partials/endpoint-table.partial.tsx';
+import ServerSelectPartial from './partials/server-select.partial.tsx';
 
 export default function EndpointPage() {
     const [servers, setServers] = useState<Server[]>([]);
@@ -33,14 +35,15 @@ export default function EndpointPage() {
         <section>
             <ServerSelectPartial servers={servers} onSelectServer={setSelectedServer} />
             {selectedServer && (
-                <div className="flex flex-row">
+                <div className="grid grid-cols-2 gap-10" style={{ gridTemplateColumns: '3fr 2fr' }}>
                     <EndpointTablePartial
                         server={selectedServer}
                         endpoints={endpoints}
+                        isOpenSidebar={!!selectedEndpoint}
                         onCreateEndpoint={handleCreateEndpoint}
                         onSelectEndpoint={setSelectedEndpoint}
                     />
-                    <ServerSpecPartial server={selectedServer} endpointCount={endpoints.length} />
+                    <EndpointStudioPartial endpoints={endpoints} />
                 </div>
             )}
             {<EndpointSidebarPartial endpoint={selectedEndpoint} onClose={() => setSelectedEndpoint(undefined)} />}

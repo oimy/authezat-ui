@@ -18,6 +18,7 @@ export default defineConfig({
             "@components": resolve(__dirname, "src/main/components"),
             "@hooks": resolve(__dirname, "src/main/hooks"),
             "@pages": resolve(__dirname, "src/main/pages"),
+            "@utils": resolve(__dirname, "src/main/utils"),
         },
     },
     css: {

@@ -1,12 +1,13 @@
-import { postRole } from "@apis/access/role.api";
-import useRequest from "@hooks/use-request";
-import { useState } from "react";
+import { postRole } from '@apis/access/role.api';
+import useRequest from '@hooks/use-request';
+import { SubmitEvent, useState } from 'react';
 
 export default function RoleCreateModal({ onCreate, onCancel }: { onCreate: () => void; onCancel: () => void }) {
-    const [name, setName] = useState<string>("");
+    const [name, setName] = useState<string>('');
 
     const { fetch: fetchPostRole } = useRequest(postRole);
-    const handleCreate = () => {
+    const handleCreate = (e: SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault();
         fetchPostRole({ body: { name } }).then(onCreate).catch(onCancel);
     };
     const validateName = (): boolean => {
@@ -41,7 +42,7 @@ export default function RoleCreateModal({ onCreate, onCancel }: { onCreate: () =
                                     className="w-full small"
                                     type="text"
                                     value={name}
-                                    onChange={(e) => setName(e.target.value.toUpperCase().replace(" ", "_"))}
+                                    onChange={(e) => setName(e.target.value.toUpperCase().replace(' ', '_'))}
                                     required
                                 />
                             </td>

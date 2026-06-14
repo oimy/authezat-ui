@@ -1,7 +1,7 @@
 import { getEndpointsByServerSrl } from '@apis/server/endpoint.api.ts';
-import { Endpoint } from '@apis/server/endpoint.models.ts';
+import { Endpoint } from '@apis/server/endpoint.model.ts';
 import { getServers } from '@apis/server/server.api.ts';
-import type { Server } from '@apis/server/server.models.ts';
+import type { Server } from '@apis/server/server.model.ts';
 import useMount from '@hooks/use-mount.ts';
 import useRequest from '@hooks/use-request.ts';
 import { useEffect, useState } from 'react';
@@ -24,10 +24,6 @@ export default function EndpointPage() {
         if (!selectedServer?.srl) return;
         fetchGetEndpoints({ path: { serverSrl: selectedServer.srl } }).then(setEndpoints);
     }, [fetchGetEndpoints, selectedServer?.srl]);
-    const handleCreateEndpoint = () => {
-        if (!selectedServer?.srl) return;
-        fetchGetEndpoints({ path: { serverSrl: selectedServer.srl } }).then(setEndpoints);
-    };
 
     const [selectedEndpoint, setSelectedEndpoint] = useState<Endpoint>();
 
@@ -37,13 +33,19 @@ export default function EndpointPage() {
             {selectedServer && (
                 <div className="grid grid-cols-2 gap-10" style={{ gridTemplateColumns: '3fr 2fr' }}>
                     <EndpointTablePartial
-                        server={selectedServer}
+                        selectedEndpoint={selectedEndpoint}
                         endpoints={endpoints}
                         isOpenSidebar={!!selectedEndpoint}
-                        onCreateEndpoint={handleCreateEndpoint}
                         onSelectEndpoint={setSelectedEndpoint}
+                        onUnselectEndpoint={() => setSelectedEndpoint(undefined)}
                     />
-                    <EndpointStudioPartial endpoints={endpoints} />
+                    <EndpointStudioPartial
+                        serverSrl={selectedServer.srl}
+                        endpoints={endpoints}
+                        onCreate={() =>
+                            fetchGetEndpoints({ path: { serverSrl: selectedServer.srl } }).then(setEndpoints)
+                        }
+                    />
                 </div>
             )}
             {<EndpointSidebarPartial endpoint={selectedEndpoint} onClose={() => setSelectedEndpoint(undefined)} />}

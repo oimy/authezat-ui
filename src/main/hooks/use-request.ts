@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { ApiRequest, ApiRequestArgumentType } from '../apis/base/api-request.models.ts';
+import type { ApiRequest, ApiRequestArgumentType } from '../apis/base/api-request.model.ts';
 
 interface FetchRequest<P extends Record<string, unknown>, Q, B, D> {
     loading: boolean;

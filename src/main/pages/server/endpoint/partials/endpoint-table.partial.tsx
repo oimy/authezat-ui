@@ -1,29 +1,19 @@
-import { postEndpointByServerSrl } from '@apis/server/endpoint.api';
-import { Endpoint, EndpointMethod, EndpointSave } from '@apis/server/endpoint.models';
-import { Server } from '@apis/server/server.models';
-import PlusIcon from '@assets/icon/plus.svg?react';
+import { Endpoint, EndpointMethod } from '@apis/server/endpoint.model';
 import clsx from 'clsx';
-import { useState } from 'react';
-import useRequest from '../../../../hooks/use-request';
 import styles from './endpoint-table.module.scss';
 
-const INITIAL_ENDPOINT_SAVE: EndpointSave = {
-    method: '',
-    path: '',
-} as const;
-
 export default function EndpointTablePartial({
-    server,
     endpoints,
+    selectedEndpoint,
     isOpenSidebar,
-    onCreateEndpoint,
     onSelectEndpoint,
+    onUnselectEndpoint,
 }: {
-    server: Server;
     endpoints: Endpoint[];
+    selectedEndpoint: Endpoint | undefined;
     isOpenSidebar?: boolean;
-    onCreateEndpoint: () => void;
     onSelectEndpoint: (endpoint: Endpoint) => void;
+    onUnselectEndpoint: (endpoint: Endpoint) => void;
 }) {
     const getMethodColor = (method: EndpointMethod): string => {
         switch (method) {
@@ -41,26 +31,6 @@ export default function EndpointTablePartial({
         return '#333333';
     };
 
-    const [toggleCreateEndpoint, setToggleCreateEndpoint] = useState(false);
-    const handleToggleNewEndpoint = () => {
-        setToggleCreateEndpoint(true);
-    };
-
-    const [endpointSave, setEndpointSave] = useState<EndpointSave>(INITIAL_ENDPOINT_SAVE);
-    const { fetch: fetchPostEndpoint } = useRequest(postEndpointByServerSrl);
-    const handleCreateEndpoint = () => {
-        if (!server) return;
-        if (!endpointSave.method || !endpointSave.path) return;
-        fetchPostEndpoint({
-            path: { serverSrl: server.srl },
-            body: endpointSave,
-        }).then(() => {
-            setEndpointSave(INITIAL_ENDPOINT_SAVE);
-            setToggleCreateEndpoint(false);
-            onCreateEndpoint();
-        });
-    };
-
     return (
         <article className={clsx('w-full flex flex-col gap-2', isOpenSidebar ? styles.move : styles.stay)}>
             <table>
@@ -76,8 +46,15 @@ export default function EndpointTablePartial({
                         .map((endpoint) => (
                             <tr
                                 key={endpoint.srl}
-                                className={styles.endpointRow}
-                                onClick={() => onSelectEndpoint(endpoint)}
+                                className={clsx(
+                                    'cursor-pointer hover:bg-gray-100',
+                                    selectedEndpoint?.srl === endpoint.srl && 'bg-yellow-100 hover:bg-yellow-100',
+                                )}
+                                onClick={() =>
+                                    selectedEndpoint && selectedEndpoint.srl === endpoint.srl
+                                        ? onUnselectEndpoint(endpoint)
+                                        : onSelectEndpoint(endpoint)
+                                }
                             >
                                 <td>
                                     <p
@@ -92,47 +69,6 @@ export default function EndpointTablePartial({
                                 <td>{endpoint.path}</td>
                             </tr>
                         ))}
-                    {toggleCreateEndpoint ? (
-                        <tr>
-                            <td className={'px-2'}>
-                                <input
-                                    className={'small'}
-                                    type={'text'}
-                                    onChange={(e) =>
-                                        setEndpointSave((prev) => ({
-                                            ...prev,
-                                            method: e.target.value as EndpointMethod,
-                                        }))
-                                    }
-                                />
-                            </td>
-                            <td className={'pe-4'}>
-                                <input
-                                    className={'small'}
-                                    type={'text'}
-                                    onChange={(e) =>
-                                        setEndpointSave((prev) => ({
-                                            ...prev,
-                                            path: e.target.value,
-                                        }))
-                                    }
-                                />
-                            </td>
-                            <td>
-                                <button onClick={handleCreateEndpoint}>
-                                    <PlusIcon className={'w-4'} />
-                                </button>
-                            </td>
-                        </tr>
-                    ) : (
-                        <tr>
-                            <td className={'px-4'} colSpan={3}>
-                                <button onClick={handleToggleNewEndpoint}>
-                                    <PlusIcon className={'w-4'} />
-                                </button>
-                            </td>
-                        </tr>
-                    )}
                 </tbody>
             </table>
         </article>

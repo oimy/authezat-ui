@@ -1,5 +1,5 @@
 import { AuthezatApiRequestBuilder } from '../base/api-request.instance.ts';
-import type { Endpoint, EndpointSave } from './endpoint.models.ts';
+import type { Endpoint, EndpointDetail, EndpointSave } from './endpoint.model.ts';
 
 export const getEndpointsByServerSrl = AuthezatApiRequestBuilder()
     .setPath<{ serverSrl: number }>(({ serverSrl }) => `/server/servers/${serverSrl}/endpoints`)
@@ -7,25 +7,30 @@ export const getEndpointsByServerSrl = AuthezatApiRequestBuilder()
     .setAudit('access')
     .build();
 
-export const postEndpointByServerSrl = AuthezatApiRequestBuilder()
-    .setPath<{ serverSrl: number }>(({ serverSrl }) => `/server/servers/${serverSrl}/endpoints`)
+export const postEndpointsByServerSrl = AuthezatApiRequestBuilder()
     .setMethod('POST')
-    .setBody<EndpointSave>()
+    .setPath<{ serverSrl: number }>(({ serverSrl }) => `/server/servers/${serverSrl}/endpoints/bulk`)
+    .setBody<EndpointSave[]>()
     .setAudit('create')
     .build();
 
 export const postEndpointRole = AuthezatApiRequestBuilder()
+    .setMethod('POST')
     .setPath<{ endpointSrl: number; roleSrl: number }>(
         ({ endpointSrl, roleSrl }) => `/server/endpoints/${endpointSrl}/roles/${roleSrl}`,
     )
-    .setMethod('POST')
     .setAudit('create')
     .build();
 
 export const deleteEndpointRole = AuthezatApiRequestBuilder()
+    .setMethod('DELETE')
     .setPath<{ endpointSrl: number; roleSrl: number }>(
         ({ endpointSrl, roleSrl }) => `/server/endpoints/${endpointSrl}/roles/${roleSrl}`,
     )
-    .setMethod('DELETE')
     .setAudit('delete')
+    .build();
+
+export const getEndpointDetail = AuthezatApiRequestBuilder()
+    .setPath<{ endpointSrl: number }>(({ endpointSrl }) => `/server/endpoints/${endpointSrl}/details`)
+    .setResponse<EndpointDetail>()
     .build();

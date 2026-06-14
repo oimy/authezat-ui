@@ -1,10 +1,11 @@
-@use "@css/base/_timing" as timing;
+@use '@css/base/_timing' as timing;
 
 $sidebar-width: 1024px;
 .sidebar {
     width: $sidebar-width;
     box-shadow: 0px -15px 50px rgba(0, 0, 0, 0.05);
     will-change: transform;
+    scrollbar-width: thin;
 }
 
 .open {

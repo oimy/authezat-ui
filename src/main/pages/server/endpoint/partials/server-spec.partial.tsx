@@ -1,4 +1,4 @@
-import type { Server } from '@apis/server/server.models';
+import type { Server } from '@apis/server/server.model';
 
 export default function ServerSpecPartial({ server, endpointCount }: { server: Server; endpointCount: number }) {
     return (

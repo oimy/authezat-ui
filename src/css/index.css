@@ -1,7 +1,7 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
-    --sans: "Noto Sans", "Noto Sans KR", system-ui, "Segoe UI", Roboto;
+    --sans: 'Noto Sans', 'Noto Sans KR', system-ui, 'Segoe UI', Roboto;
     --sans-letter-space: -0.7px;
     --sans-light-weight: 400;
     --color: #333333;
@@ -11,7 +11,7 @@
     font-optical-sizing: auto;
     font-weight: var(--sans-light-weight);
     font-style: normal;
-    font-variation-settings: "wdth" 100;
+    font-variation-settings: 'wdth' 100;
     letter-spacing: var(--sans-letter-space);
 
     color-scheme: light dark;
@@ -24,7 +24,7 @@
 }
 
 pre {
-    font-family: "JetBrains Mono", "Noto Sans", "Noto Sans KR", system-ui, "Segoe UI", Roboto;
+    font-family: 'JetBrains Mono', 'Noto Sans', 'Noto Sans KR', system-ui, 'Segoe UI', Roboto;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -48,5 +48,5 @@ main {
 }
 
 main {
-    width: 1280px;
+    width: 1152px;
 }

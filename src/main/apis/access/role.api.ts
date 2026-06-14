@@ -1,5 +1,5 @@
 import { AuthezatApiRequestBuilder } from '../base/api-request.instance.ts';
-import { Role, RoleSave } from './role.models.ts';
+import { Role, RoleSave } from './role.model.ts';
 
 export const getRolesByEndpointSrl = AuthezatApiRequestBuilder()
     .setPath<{ endpointSrl: number }>(({ endpointSrl }) => `/server/endpoints/${endpointSrl}/roles`)

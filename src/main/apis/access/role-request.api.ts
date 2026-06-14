@@ -1,5 +1,5 @@
 import { AuthezatApiRequestBuilder } from '../base/api-request.instance.ts';
-import type { RequestStatus, RoleRequest, RoleRequestSave } from './role-request.models.ts';
+import type { AccessType, RequestStatus, RoleRequest, RoleRequestSave } from './role-request.model.ts';
 
 export const postRoleRequest = AuthezatApiRequestBuilder()
     .setPath<{ roleSrl: number }>(({ roleSrl }) => `/access/roles/${roleSrl}/requests`)
@@ -10,14 +10,14 @@ export const postRoleRequest = AuthezatApiRequestBuilder()
 
 export const getOutboundRequests = AuthezatApiRequestBuilder()
     .setPath(() => `/access/roles/requests/outbound`)
-    .setQuery<{ statuses: RequestStatus[] }>()
+    .setQuery<{ accessType: AccessType; statuses: RequestStatus[] }>()
     .setAudit('access')
     .setResponse<RoleRequest[]>()
     .build();
 
 export const getInboundRequests = AuthezatApiRequestBuilder()
     .setPath(() => `/access/roles/requests/inbound`)
-    .setQuery<{ status: RequestStatus }>()
+    .setQuery<{ accessType: AccessType; status: RequestStatus }>()
     .setAudit('access')
     .setResponse<RoleRequest[]>()
     .build();

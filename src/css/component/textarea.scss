@@ -5,3 +5,8 @@ textarea {
     border-radius: 10px;
     font-size: 14px;
 }
+
+textarea:focus {
+    outline: none;
+    border: 1px solid #aaaaaa;
+}

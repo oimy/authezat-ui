@@ -1,32 +1,36 @@
-export type RequestMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH" | "HEAD" | "OPTIONS";
+export type RequestMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS';
+
+export interface ApiSchema {
+    name: string;
+    type: string;
+    propertyMap: Record<string, unknown>;
+}
 
 export interface ApiRequestBody {
-    type: string;
-    ref: string;
+    contentType: string;
+    schema?: ApiSchema;
 }
 
-export interface ApiResponseContent {
-    type: string;
-    ref: string;
-}
-
-export interface ApiResponse {
+export interface ApiResponseBody {
     status: number;
     description: string;
+    contentType: string;
     type?: string;
-    ref?: string;
+    schema?: ApiSchema;
 }
 
 export interface ApiParameter {
     name: string;
-    required: boolean;
     type: string;
+    required: boolean;
+    description?: string;
 }
 
 export interface ApiVariable {
     name: string;
-    required: boolean;
     type: string;
+    required: boolean;
+    description?: string;
 }
 
 export interface Api {
@@ -34,7 +38,10 @@ export interface Api {
     path: string;
     tags: string[];
     operationId: string;
+    summary?: string;
+    description?: string;
     parameters: ApiParameter[];
     variables: ApiVariable[];
-    responses: ApiResponse[];
+    requestBodies: ApiRequestBody[];
+    responseBodies: ApiResponseBody[];
 }

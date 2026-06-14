@@ -1,4 +1,4 @@
-import { Api, ApiParameter, ApiResponse, ApiVariable, RequestMethod } from './document.models';
+import { Api, ApiParameter, ApiResponseBody, ApiVariable, RequestMethod } from './document.models';
 
 export const parseApiDocument = (apiDocument: Record<string, unknown>): Api[] => {
     const apis: Api[] = [];
@@ -39,7 +39,7 @@ interface SpecParseResult {
     operationId: string;
     parameters: ApiParameter[];
     variables: ApiVariable[];
-    responses: ApiResponse[];
+    responses: ApiResponseBody[];
 }
 const parseSpecMap = (specMap: Record<string, unknown>): SpecParseResult => {
     const tags = specMap.tags as string[];
@@ -61,7 +61,7 @@ const parseSpecMap = (specMap: Record<string, unknown>): SpecParseResult => {
           }))
         : [];
 
-    const responses: ApiResponse[] = Object.entries(specMap.responses as Record<string, unknown>).map(
+    const responses: ApiResponseBody[] = Object.entries(specMap.responses as Record<string, unknown>).map(
         ([status, rawResponseMap]) => {
             const responseMap = rawResponseMap as Record<string, unknown>;
             return {

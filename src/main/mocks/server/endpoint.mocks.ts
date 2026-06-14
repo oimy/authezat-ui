@@ -1,69 +1,107 @@
-import type { EndpointSave } from '@apis/server/endpoint.models';
+import type { EndpointSave } from '@apis/server/endpoint.model';
+import { Server } from '@apis/server/server.model';
 import { http, HttpResponse } from 'msw';
 import { sampleRoles } from '../access/role.sample';
 import { checkAuditRequest } from '../base/audits.util';
-import { HttpResponses } from '../base/responses.constant';
-import { sampleEndpoints } from './endpoint.sample';
+import { createSimpleResponse } from '../base/responses.util';
+import { sampleEndpointDetails, sampleEndpoints } from './endpoint.sample';
+import { sampleServers } from './server.sample';
 
 export default [
     http.get('/api/authezat/v1/server/servers/:serverSrl/endpoints', async ({ params }) => {
         const serverSrl: number = Number(params.serverSrl);
         if (isNaN(serverSrl)) {
-            return HttpResponses[400];
+            return createSimpleResponse(400);
         }
 
         return HttpResponse.json(sampleEndpoints.filter((endpoint) => endpoint.serverSrl === serverSrl));
     }),
-    http.post('/api/authezat/v1/server/servers/:serverSrl/endpoints', async ({ params, request }) => {
+    http.post('/api/authezat/v1/server/servers/:serverSrl/endpoints/bulk', async ({ params, request }) => {
         const serverSrl: number = Number(params.serverSrl);
         if (isNaN(serverSrl)) {
-            return HttpResponses[400];
+            return createSimpleResponse(400);
+        }
+        const server: Server | undefined = sampleServers.find((server) => server.srl === serverSrl);
+        if (!server) {
+            return createSimpleResponse(404);
         }
 
-        const json = (await request.json()) as EndpointSave;
-        if (!json || !json.method || !json.path) {
-            return HttpResponses[400];
+        const endpointSaves = (await request.json()) as EndpointSave[];
+        if (!endpointSaves || endpointSaves.some((json) => !json.method || !json.path)) {
+            return createSimpleResponse(400);
         }
-        return HttpResponses[201];
+        endpointSaves.forEach((endpointSave: EndpointSave) => {
+            const endpointSrl = sampleEndpoints.length + 1;
+            sampleEndpoints.push({
+                srl: endpointSrl,
+                serverSrl: serverSrl,
+                method: endpointSave.method,
+                path: endpointSave.path,
+                roles: sampleRoles.filter((role) => role.name === `${server.name.toUpperCase()}_SERVER`),
+            });
+            sampleEndpointDetails.push({
+                endpointSrl: endpointSrl,
+                tags: endpointSave.detail.tags,
+                operationId: endpointSave.detail.operationId,
+                summary: endpointSave.detail.summary,
+                description: endpointSave.detail.description,
+                variables: endpointSave.detail.variables,
+                parameters: endpointSave.detail.parameters,
+                requestBodies: endpointSave.detail.requestBodies,
+                responseBodies: endpointSave.detail.responseBodies,
+            });
+        });
+        return createSimpleResponse(201);
     }),
     http.post('/api/authezat/v1/server/endpoints/:endpointSrl/roles/:roleSrl', async ({ params, request }) => {
         if (!checkAuditRequest(request)) {
-            return HttpResponses[422];
+            return createSimpleResponse(422);
         }
         const endpointSrl: number = Number(params.endpointSrl);
         const roleSrl: number = Number(params.roleSrl);
         if (isNaN(endpointSrl) || isNaN(roleSrl)) {
-            return HttpResponses[400];
+            return createSimpleResponse(400);
         }
         const endpoint = sampleEndpoints.find((endpoint) => endpoint.srl === endpointSrl);
         if (!endpoint) {
-            return HttpResponses[404];
+            return createSimpleResponse(404);
         }
         const role = sampleRoles.find((role) => role.srl === roleSrl);
         if (!role) {
-            return HttpResponses[404];
+            return createSimpleResponse(404);
         }
         endpoint.roles.push(role);
-        return HttpResponses[201];
+        return createSimpleResponse(201);
     }),
     http.delete('/api/authezat/v1/server/endpoints/:endpointSrl/roles/:roleSrl', async ({ params, request }) => {
         if (!checkAuditRequest(request)) {
-            return HttpResponses[422];
+            return createSimpleResponse(422);
         }
         const endpointSrl: number = Number(params.endpointSrl);
         const roleSrl: number = Number(params.roleSrl);
         if (isNaN(endpointSrl) || isNaN(roleSrl)) {
-            return HttpResponses[400];
+            return createSimpleResponse(400);
         }
         const endpoint = sampleEndpoints.find((endpoint) => endpoint.srl === endpointSrl);
         if (!endpoint) {
-            return HttpResponses[404];
+            return createSimpleResponse(404);
         }
         const roleIndex = endpoint.roles.findIndex((role) => role.srl === roleSrl);
         if (roleIndex === -1) {
-            return HttpResponses[404];
+            return createSimpleResponse(404);
         }
         endpoint.roles.splice(roleIndex, 1);
-        return HttpResponses[200];
+        return createSimpleResponse(200);
+    }),
+    http.get('/api/authezat/v1/server/endpoints/:endpointSrl/details', async ({ params }) => {
+        const endpointSrl: number = Number(params.endpointSrl);
+        if (isNaN(endpointSrl)) {
+            return createSimpleResponse(400);
+        }
+        const endpointDetail = sampleEndpointDetails.find((detail) => detail.endpointSrl === endpointSrl);
+        if (!endpointDetail) {
+            return createSimpleResponse(404);
+        }
+        return HttpResponse.json(endpointDetail, { status: 200 });
     }),
 ];

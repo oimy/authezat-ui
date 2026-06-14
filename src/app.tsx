@@ -1,10 +1,10 @@
-import Menu from "@components/menu/index.tsx";
-import NotFoundPage from "@pages/error/notfound/index.tsx";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router";
-import "./css/app.scss";
-import Index from "./main/pages";
-import SigninPage from "./main/pages/signin";
-import { ROUTE_MILESTONES } from "./routes.ts";
+import Menu from '@components/menu/index.tsx';
+import NotFoundPage from '@pages/error/notfound/index.tsx';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import './css/app.scss';
+import Index from './main/pages';
+import SigninPage from './main/pages/signin';
+import { ROUTE_MILESTONES } from './routes.ts';
 
 function App() {
     return (
@@ -15,7 +15,7 @@ function App() {
                         <Route
                             path="/auth/signin"
                             element={
-                                <Index title={"오테자 - 로그인"}>
+                                <Index title={'오테자 - 로그인'}>
                                     <SigninPage />
                                 </Index>
                             }
@@ -23,7 +23,7 @@ function App() {
                         <Route
                             path="/error/notfound"
                             element={
-                                <Index title={"페이지를 찾을 수 없습니다"}>
+                                <Index title={'페이지를 찾을 수 없습니다'}>
                                     <NotFoundPage />
                                 </Index>
                             }
@@ -39,9 +39,11 @@ function App() {
                                             <route.page />
                                         </>
                                     </Index>
-                                }></Route>
+                                }
+                            ></Route>
                         ))}
 
+                        <Route path="/" element={<Navigate to="/auth/signin" replace />} />
                         <Route path="*" element={<Navigate to="/error/notfound" replace />} />
                     </Routes>
                 </BrowserRouter>

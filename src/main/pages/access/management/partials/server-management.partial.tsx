@@ -1,16 +1,16 @@
 import { getInboundRequests, getOutboundRequests } from '@apis/access/role-request.api';
-import { RoleRequest } from '@apis/access/role-request.models';
+import { RoleRequest } from '@apis/access/role-request.model';
 import { getAllRoles, getSelfRoles } from '@apis/access/role.api';
-import type { Role } from '@apis/access/role.models';
+import type { Role } from '@apis/access/role.model';
 import useRequest from '@hooks/use-request';
 import { useEffect, useState } from 'react';
-import AllRoleTablePartial from './partials/all-role-table.partial';
+import AllServerTablePartial from './partials/all-role-table.partial';
 import InRoleTablePartial from './partials/in-role-table.partial';
 import MyRoleTablePartial from './partials/my-role-table.partial';
 
 export interface BoundRole extends Role, RoleRequest {}
 
-export default function RoleManagementPartial({ version }: { version: number }) {
+export default function ServerManagementPartial({ version }: { version: number }) {
     const [allRoles, setAllRoles] = useState<Role[]>([]);
     const [allRoleSrlMap, setAllRoleSrlMap] = useState<Record<number, Role>>({});
     const [myRoles, setMyRoles] = useState<Role[]>([]);
@@ -25,16 +25,24 @@ export default function RoleManagementPartial({ version }: { version: number }) 
         if (version < 0) return;
 
         fetchGetAllRoles({}).then((roles) => {
-            setAllRoles(roles);
-            setAllRoleSrlMap(roles.reduce((acc, role) => ({ ...acc, [role.srl]: role }), {}));
+            const serverRoles = roles.filter((role) => role.name.endsWith('_SERVER'));
+            setAllRoles(serverRoles);
+            setAllRoleSrlMap(serverRoles.reduce((acc, role) => ({ ...acc, [role.srl]: role }), {}));
         });
-        fetchGetSelfRoles({}).then(setMyRoles);
-        fetchGetOutboundRequests({ query: { statuses: ['PENDING', 'REJECT'] } }).then(setOutboundRequests);
-        fetchGetInboundRoleRequests({ query: { status: 'PENDING' } }).then(setInboundRequests);
+        fetchGetSelfRoles({}).then((roles) => {
+            const serverRoles = roles.filter((role) => role.name.endsWith('_SERVER'));
+            setMyRoles(serverRoles);
+        });
+        fetchGetOutboundRequests({ query: { accessType: 'SERVER', statuses: ['PENDING', 'REJECT'] } }).then(
+            setOutboundRequests,
+        );
+        fetchGetInboundRoleRequests({ query: { accessType: 'SERVER', status: 'PENDING' } }).then(setInboundRequests);
     }, [fetchGetAllRoles, fetchGetInboundRoleRequests, fetchGetOutboundRequests, fetchGetSelfRoles, version]);
 
     const handleRequest = () => {
-        fetchGetOutboundRequests({ query: { statuses: ['PENDING', 'REJECT'] } }).then(setOutboundRequests);
+        fetchGetOutboundRequests({ query: { accessType: 'SERVER', statuses: ['PENDING', 'REJECT'] } }).then(
+            setOutboundRequests,
+        );
     };
     const convertToBoundRole = (request: RoleRequest): BoundRole => {
         const role = allRoleSrlMap[request.roleSrl];
@@ -45,11 +53,11 @@ export default function RoleManagementPartial({ version }: { version: number }) 
     };
 
     const handleRequestAction = () => {
-        fetchGetInboundRoleRequests({ query: { status: 'PENDING' } }).then(setInboundRequests);
+        fetchGetInboundRoleRequests({ query: { accessType: 'SERVER', status: 'PENDING' } }).then(setInboundRequests);
     };
     return (
         <article className="w-full grid grid-cols-3 gap-16">
-            <AllRoleTablePartial
+            <AllServerTablePartial
                 roles={allRoles.filter(
                     (role) =>
                         !myRoles.some((myRole) => myRole.srl === role.srl) &&

@@ -1,5 +1,5 @@
 import { AuthezatApiRequestBuilder } from '../base/api-request.instance.ts';
-import type { Server } from './server.models.ts';
+import type { Server, ServerSave } from './server.model.ts';
 
 export const getServers = AuthezatApiRequestBuilder()
     .setPath(() => `/server/servers`)
@@ -9,4 +9,11 @@ export const getServers = AuthezatApiRequestBuilder()
 export const getServer = AuthezatApiRequestBuilder()
     .setPath<{ serverSrl: number }>(({ serverSrl }) => `/server/servers/${serverSrl}`)
     .setResponse<Server>()
+    .build();
+
+export const postServer = AuthezatApiRequestBuilder()
+    .setMethod('POST')
+    .setPath(() => `/server/servers`)
+    .setBody<ServerSave>()
+    .setAudit('create')
     .build();

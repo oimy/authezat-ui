@@ -1,4 +1,4 @@
-import { Server } from '@apis/server/server.models';
+import { Server } from '@apis/server/server.model';
 import Dropdown from '@components/dropdown/index.tsx';
 import { useState } from 'react';
 

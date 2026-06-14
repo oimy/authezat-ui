@@ -1,63 +1,66 @@
+import { postSignin } from '@apis/auth/signin.api.ts';
 import OiaSvg from '@assets/media/oia.svg?react';
+import useRequest from '@hooks/use-request.ts';
 import clsx from 'clsx';
-import { Form, useForm } from 'react-hook-form';
-import type { Sign } from '../../apis/auth/signin.models.ts';
+import { useState } from 'react';
+import type { Sign } from '../../apis/auth/signin.model.ts';
 import styles from './index.module.scss';
 
 export default function SigninPage() {
-    const { register, control, formState, setError } = useForm<Sign>({ mode: 'onChange' });
-    console.log(formState.errors);
-
-    const handleSuccessSignin = () => {
-        window.location.href = '/server/endpoint';
-    };
-    const handleErrorSignin = async ({ response }: { response?: Response }) => {
-        if (response && response.status === 403) {
-            const json = await response.json();
-            if (json.username) {
-                setError('username', json.username);
-            }
-            if (json.password) {
-                setError('password', json.password);
-            }
-        }
+    const [sign, setSign] = useState<Sign>({
+        username: '',
+        password: '',
+    });
+    const [signError, setSignError] = useState<Sign>();
+    const { fetch: fetchPostSignin } = useRequest(postSignin);
+    const handleSignin = (e: React.SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        fetchPostSignin({ body: sign })
+            .then(() => {
+                window.location.href = '/server/endpoint';
+            })
+            .catch((error) => {
+                const json = error.response.data;
+                setSignError({
+                    username: json.username || false,
+                    password: json.password || false,
+                });
+            });
     };
 
     return (
         <section className={'flex flex-center flex-col w-full h-full'}>
             <OiaSvg className={styles.logoRotate} width={200} height={200} viewBox="0 0 1444 1448" />
             <article className={clsx('mt-14 pb-20', styles.signinContainer)}>
-                <Form
-                    className={'flex flex-col gap-6'}
-                    control={control}
-                    action={'/edge/auth/signin'}
-                    encType={'application/json'}
-                    onSuccess={handleSuccessSignin}
-                    onError={handleErrorSignin}
-                >
+                <form className="flex flex-col gap-4" onSubmit={handleSignin}>
                     <input
-                        className={'large'}
-                        type={'text'}
-                        placeholder="이름"
-                        autoComplete="username"
-                        aria-invalid={!!formState.errors.username}
-                        aria-describedby="username-error"
-                        disabled={formState.isSubmitting}
-                        {...register('username', { required: true })}
+                        type="text"
+                        placeholder="Username"
+                        value={sign.username}
+                        onChange={(e) => {
+                            setSignError(undefined);
+                            setSign({ ...sign, username: e.target.value });
+                        }}
+                        aria-invalid={signError && signError.username ? 'true' : 'false'}
                     />
                     <input
-                        className={'large'}
-                        type={'password'}
-                        placeholder={'비밀번호'}
-                        disabled={formState.isSubmitting}
-                        aria-invalid={!!formState.errors.password}
-                        aria-describedby={formState.errors.password?.message}
-                        {...register('password', { required: true })}
+                        type="password"
+                        placeholder="Password"
+                        value={sign.password}
+                        onChange={(e) => {
+                            setSignError(undefined);
+                            setSign({ ...sign, password: e.target.value });
+                        }}
+                        aria-invalid={signError && signError.password ? 'true' : 'false'}
                     />
-                    <button type={'submit'} disabled={!formState.isValid || formState.isSubmitting}>
+                    <button
+                        className="w-full"
+                        type="submit"
+                        disabled={!!signError || sign.username === '' || sign.password === ''}
+                    >
                         로그인
                     </button>
-                </Form>
+                </form>
             </article>
         </section>
     );

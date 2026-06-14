@@ -1,9 +1,9 @@
-import { Sign } from "@apis/auth/signin.models";
+import { Sign } from '@apis/auth/signin.model';
 
 const DEFAULT_SIGNS: Sign[] = [
     {
-        username: "a",
-        password: "a",
+        username: 'a',
+        password: 'a',
     },
 ] as const;
 

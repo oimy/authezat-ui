@@ -1,4 +1,4 @@
-import { ApiAudit } from '@apis/base/api-request.models';
+import { ApiAudit } from '@apis/base/api-request.model';
 
 export const checkAuditHeaders = (audit: ApiAudit, headers: Headers) => {
     if (audit === 'create' && !headers.has('x-created-by')) {

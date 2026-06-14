@@ -1,6 +1,6 @@
 import axios, { type AxiosInstance } from 'axios';
 import { handleError, handleSuccess } from './api-request.handler.ts';
-import type { ApiAudit, ApiRequest, ApiRequestArgumentType, ApiRequestMethod } from './api-request.models.ts';
+import type { ApiAudit, ApiRequest, ApiRequestArgumentType, ApiRequestMethod } from './api-request.model.ts';
 
 export class ApiRequestBuilder<P extends Record<string, unknown>, Q, B, R> {
     private readonly api: AxiosInstance;
@@ -108,13 +108,15 @@ export class ApiRequestBuilder<P extends Record<string, unknown>, Q, B, R> {
         return {
             request: (requestArgument: ApiRequestArgumentType<P, Q, B>) => {
                 const completedPath = requestArgument.path ? this.path(requestArgument.path) : this.path({} as P);
-
                 return this.api.request({
                     url: completedPath ? completedPath : '',
                     method: this.method,
                     headers: { ...this.headers, ...getAuditHeaders(this.audit), ...requestArgument.headers },
                     params: requestArgument.query || {},
                     data: requestArgument.body || {},
+                    paramsSerializer: {
+                        indexes: null,
+                    },
                 });
             },
             convertResponse: this.convertResponse,

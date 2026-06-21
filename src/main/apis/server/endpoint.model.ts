@@ -45,10 +45,10 @@ export interface EndpointResponseBody {
 
 export interface EndpointDetail {
     endpointSrl: number;
-    tags: string[];
     operationId: string;
     summary?: string;
     description?: string;
+    tags: string[];
     variables: EndpointVariable[];
     parameters: EndpointParameter[];
     requestBodies: EndpointRequestBody[];
@@ -57,9 +57,9 @@ export interface EndpointDetail {
 
 export interface EndpointDetailSave {
     tags: string[];
-    operationId: string;
     summary?: string;
     description?: string;
+    operationId: string;
     variables: EndpointVariable[];
     parameters: EndpointParameter[];
     requestBodies: EndpointRequestBody[];

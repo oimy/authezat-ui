@@ -1,76 +1,58 @@
-import { Endpoint, EndpointMethod } from '@apis/server/endpoint.model';
-import clsx from 'clsx';
-import styles from './endpoint-table.module.scss';
+import type { Endpoint } from '@apis/server/endpoint.model';
+import { styles } from '../tailwind';
+
+const methodStyles: Record<Endpoint['method'], string> = {
+    GET: styles.methodGet,
+    POST: styles.methodPost,
+    PUT: styles.methodPut,
+    PATCH: styles.methodPatch,
+    DELETE: styles.methodDelete,
+};
 
 export default function EndpointTablePartial({
     endpoints,
     selectedEndpoint,
-    isOpenSidebar,
+    isLoading,
     onSelectEndpoint,
-    onUnselectEndpoint,
 }: {
     endpoints: Endpoint[];
-    selectedEndpoint: Endpoint | undefined;
-    isOpenSidebar?: boolean;
+    selectedEndpoint?: Endpoint;
+    isLoading: boolean;
     onSelectEndpoint: (endpoint: Endpoint) => void;
-    onUnselectEndpoint: (endpoint: Endpoint) => void;
 }) {
-    const getMethodColor = (method: EndpointMethod): string => {
-        switch (method) {
-            case 'GET':
-                return '#3B82F6';
-            case 'POST':
-                return '#10B981';
-            case 'PUT':
-                return '#EBAA73';
-            case 'PATCH':
-                return '#B797DC';
-            case 'DELETE':
-                return '#EF4444';
-        }
-        return '#333333';
-    };
-
     return (
-        <article className={clsx('w-full flex flex-col gap-2', isOpenSidebar ? styles.move : styles.stay)}>
-            <table>
-                <thead className={'invisible'}>
-                    <tr>
-                        <th className={'w-24'}></th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {endpoints
-                        .sort((a, b) => a.path.localeCompare(b.path))
-                        .map((endpoint) => (
-                            <tr
-                                key={endpoint.srl}
-                                className={clsx(
-                                    'cursor-pointer hover:bg-gray-100',
-                                    selectedEndpoint?.srl === endpoint.srl && 'bg-yellow-100 hover:bg-yellow-100',
-                                )}
-                                onClick={() =>
-                                    selectedEndpoint && selectedEndpoint.srl === endpoint.srl
-                                        ? onUnselectEndpoint(endpoint)
-                                        : onSelectEndpoint(endpoint)
-                                }
+        <div className="min-h-0 flex-1 overflow-y-auto">
+            {isLoading ? (
+                <div className="py-12 text-center text-sm text-slate-400">엔드포인트를 불러오는 중…</div>
+            ) : endpoints.length === 0 ? (
+                <div className="py-12 text-center text-sm text-slate-400">조건에 맞는 엔드포인트가 없습니다.</div>
+            ) : (
+                <ul className="flex flex-col gap-1">
+                    {endpoints.map((endpoint) => (
+                        <li key={endpoint.srl} className="flex min-w-0 items-center gap-2">
+                            <button
+                                type="button"
+                                className={`group flex min-w-0 flex-1 items-center gap-3 rounded-lg border px-3 py-3 text-left transition-colors ${
+                                    selectedEndpoint?.srl === endpoint.srl
+                                        ? 'border-blue-200 bg-blue-50'
+                                        : 'border-transparent hover:border-slate-100 hover:bg-slate-50'
+                                }`}
+                                onClick={() => onSelectEndpoint(endpoint)}
                             >
-                                <td>
-                                    <p
-                                        className={
-                                            'w-20 py-1 text-sm text-center text-white font-semibold rounded-full'
-                                        }
-                                        style={{ backgroundColor: getMethodColor(endpoint.method) }}
-                                    >
-                                        {endpoint.method}
-                                    </p>
-                                </td>
-                                <td>{endpoint.path}</td>
-                            </tr>
-                        ))}
-                </tbody>
-            </table>
-        </article>
+                                <span className={`${styles.methodBadge} ${methodStyles[endpoint.method]}`}>
+                                    {endpoint.method}
+                                </span>
+                                <span className="min-w-0 flex-1 truncate font-mono text-xs text-slate-700">
+                                    {endpoint.path}
+                                </span>
+                                <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] text-slate-500">
+                                    {endpoint.roles.length} 역할
+                                </span>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
     );
 }

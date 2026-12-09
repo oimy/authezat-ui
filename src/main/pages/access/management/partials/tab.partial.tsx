@@ -1,10 +1,8 @@
 import PlusSvg from '@assets/icon/plus.svg?react';
 import Modal from '@components/modal';
-import clsx from 'clsx';
 import { useState } from 'react';
 import RoleCreateModal from './modals/role-create.modal';
 import ServerCreateModal from './modals/server-create.modal';
-import styles from './tab.module.scss';
 
 export default function TabPartial({
     mode,
@@ -18,37 +16,41 @@ export default function TabPartial({
     const [modal, setModal] = useState<'role' | 'server' | ''>('');
 
     return (
-        <div className="w-full grid grid-cols-2 mb-8">
-            <div
-                className={clsx('h-17 flex flex-center', mode === 'role' ? styles.active : styles.inactive)}
-                onClick={() => onChange('role')}
-            >
-                <div className="w-full flex items-center px-12.5">
-                    <p className="w-full text-center">역할 관리</p>
+        <>
+            <div className="flex items-center gap-2.5 max-[520px]:w-full max-[520px]:justify-between">
+                <nav
+                    className="flex gap-0.75 rounded-[10px] border border-[#e8edf3] bg-[#f7f9fc] p-1"
+                    aria-label="접근 관리 종류"
+                >
                     <button
-                        className={clsx('small', mode === 'role' ? 'visible' : 'invisible')}
-                        onClick={() => setModal('role')}
-                        disabled={mode !== 'role'}
+                        type="button"
+                        aria-pressed={mode === 'role'}
+                        className={`min-h-8 rounded-[7px] border-0 bg-transparent px-3.25 text-[11px] font-semibold text-[#78869a] shadow-none ${
+                            mode === 'role' ? 'bg-white! text-[#2f67c4]! shadow-[0_1px_3px_rgb(22_46_78/10%)]' : ''
+                        }`}
+                        onClick={() => onChange('role')}
                     >
-                        <PlusSvg className="mr-1" width={12} height={12} />
-                        새로운 역할
+                        역할
                     </button>
-                </div>
-            </div>
-            <div
-                className={clsx('h-17 flex flex-center', mode === 'server' ? styles.active : styles.inactive)}
-                onClick={() => onChange('server')}
-            >
-                <div className="w-full flex items-center px-12.5">
-                    <p className="w-full text-center">서버 관리</p>
                     <button
-                        className={clsx('small', mode === 'server' ? 'visible' : 'invisible')}
-                        onClick={() => setModal('server')}
+                        type="button"
+                        aria-pressed={mode === 'server'}
+                        className={`min-h-8 rounded-[7px] border-0 bg-transparent px-3.25 text-[11px] font-semibold text-[#78869a] shadow-none ${
+                            mode === 'server' ? 'bg-white! text-[#2f67c4]! shadow-[0_1px_3px_rgb(22_46_78/10%)]' : ''
+                        }`}
+                        onClick={() => onChange('server')}
                     >
-                        <PlusSvg className="mr-1" width={12} height={12} />
-                        새로운 서버
+                        서버
                     </button>
-                </div>
+                </nav>
+                <button
+                    type="button"
+                    className="inline-flex min-h-10 items-center gap-1.75 rounded-[9px] border-0 bg-[#326fd2] px-3.25 text-[11px] font-[650] text-white shadow-none"
+                    onClick={() => setModal(mode)}
+                >
+                    <PlusSvg width={13} height={13} />
+                    {mode === 'role' ? '새 역할' : '새 서버'}
+                </button>
             </div>
             <Modal isOpen={modal === 'role'} onClose={() => setModal('')}>
                 <RoleCreateModal
@@ -68,6 +70,6 @@ export default function TabPartial({
                     onCancel={() => setModal('')}
                 />
             </Modal>
-        </div>
+        </>
     );
 }

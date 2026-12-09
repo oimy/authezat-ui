@@ -1,6 +1,6 @@
 import axios, { type AxiosInstance } from 'axios';
 import { handleError, handleSuccess } from './api-request.handler.ts';
-import type { ApiAudit, ApiRequest, ApiRequestArgumentType, ApiRequestMethod } from './api-request.model.ts';
+import type { ApiRequest, ApiRequestArgumentType, ApiRequestMethod } from './api-request.model.ts';
 
 export class ApiRequestBuilder<P extends Record<string, unknown>, Q, B, R> {
     private readonly api: AxiosInstance;
@@ -8,7 +8,7 @@ export class ApiRequestBuilder<P extends Record<string, unknown>, Q, B, R> {
     private readonly headers: Record<string, string>;
     private readonly path: (kwargs: P) => string;
     private readonly convertResponse: (content: never) => R;
-    private readonly audit?: ApiAudit;
+    private readonly audit: boolean;
 
     constructor(
         api: AxiosInstance,
@@ -16,7 +16,7 @@ export class ApiRequestBuilder<P extends Record<string, unknown>, Q, B, R> {
         headers: Record<string, string>,
         path: (kwargs: P) => string,
         convertResponse: (content: never) => R,
-        audit?: ApiAudit,
+        audit: boolean,
     ) {
         this.api = api;
         this.method = method;
@@ -93,14 +93,14 @@ export class ApiRequestBuilder<P extends Record<string, unknown>, Q, B, R> {
         );
     }
 
-    setAudit(audit: ApiAudit) {
+    setAudit() {
         return new ApiRequestBuilder<P, Q, B, R>(
             this.api,
             this.method,
             this.headers,
             this.path,
             this.convertResponse,
-            audit,
+            true,
         );
     }
 
@@ -117,6 +117,7 @@ export class ApiRequestBuilder<P extends Record<string, unknown>, Q, B, R> {
                     paramsSerializer: {
                         indexes: null,
                     },
+                    withCredentials: true,
                 });
             },
             convertResponse: this.convertResponse,
@@ -124,30 +125,21 @@ export class ApiRequestBuilder<P extends Record<string, unknown>, Q, B, R> {
     }
 }
 
-const getAuditHeaders = (audit?: ApiAudit): Record<string, string> => {
+const getAuditHeaders = (audit: boolean): Record<string, string> => {
     if (!audit) return {};
-    switch (audit) {
-        case 'create':
-            return { 'X-Created-By': 'true' };
-        case 'modify':
-            return { 'X-Modified-By': 'true' };
-        case 'access':
-            return { 'X-Accessed-By': 'true' };
-        case 'delete':
-            return { 'X-Deleted-By': 'true' };
-    }
+    return { 'X-Audited-By': 'true' };
 };
 
 export const createApiRequestBuilder = ({
-    basePath,
+    baseUrl,
     method = 'GET',
     header = {},
 }: {
-    basePath: string;
+    baseUrl: string;
     method?: ApiRequestMethod;
     header?: Record<string, string>;
 }) => {
-    const api: AxiosInstance = axios.create({ baseURL: basePath });
+    const api: AxiosInstance = axios.create({ baseURL: baseUrl });
     api.interceptors.response.use(handleSuccess, handleError);
 
     return new ApiRequestBuilder<Record<string, unknown>, undefined, undefined, unknown>(
@@ -156,5 +148,6 @@ export const createApiRequestBuilder = ({
         header,
         () => '',
         (content) => content,
+        false,
     );
 };

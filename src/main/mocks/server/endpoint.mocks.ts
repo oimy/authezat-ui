@@ -1,4 +1,4 @@
-import type { EndpointSave } from '@apis/server/endpoint.model';
+import type { EndpointDetail, EndpointDetailSave, EndpointSave } from '@apis/server/endpoint.model';
 import { Server } from '@apis/server/server.model';
 import { http, HttpResponse } from 'msw';
 import { sampleRoles } from '../access/role.sample';
@@ -53,6 +53,29 @@ export default [
         });
         return createSimpleResponse(201);
     }),
+    http.put('/api/authezat/v1/server/endpoints/:endpointSrl/detail', async ({ params, request }) => {
+        const endpointSrl = Number(params.endpointSrl);
+        if (isNaN(endpointSrl)) {
+            return createSimpleResponse(400);
+        }
+        if (!sampleEndpoints.some((endpoint) => endpoint.srl === endpointSrl)) {
+            return createSimpleResponse(404);
+        }
+
+        const detailSave = (await request.json()) as EndpointDetailSave;
+        if (!detailSave || !detailSave.operationId) {
+            return createSimpleResponse(400);
+        }
+
+        const detail: EndpointDetail = { endpointSrl, ...detailSave };
+        const detailIndex = sampleEndpointDetails.findIndex((item) => item.endpointSrl === endpointSrl);
+        if (detailIndex < 0) {
+            sampleEndpointDetails.push(detail);
+        } else {
+            sampleEndpointDetails[detailIndex] = detail;
+        }
+        return HttpResponse.json(detail, { status: 200 });
+    }),
     http.post('/api/authezat/v1/server/endpoints/:endpointSrl/roles/:roleSrl', async ({ params, request }) => {
         if (!checkAuditRequest(request)) {
             return createSimpleResponse(422);
@@ -93,15 +116,15 @@ export default [
         endpoint.roles.splice(roleIndex, 1);
         return createSimpleResponse(200);
     }),
-    http.get('/api/authezat/v1/server/endpoints/:endpointSrl/details', async ({ params }) => {
+    http.get('/api/authezat/v1/server/endpoints/:endpointSrl/detail', async ({ params }) => {
         const endpointSrl: number = Number(params.endpointSrl);
         if (isNaN(endpointSrl)) {
             return createSimpleResponse(400);
         }
-        const endpointDetail = sampleEndpointDetails.find((detail) => detail.endpointSrl === endpointSrl);
-        if (!endpointDetail) {
+        if (!sampleEndpoints.some((endpoint) => endpoint.srl === endpointSrl)) {
             return createSimpleResponse(404);
         }
-        return HttpResponse.json(endpointDetail, { status: 200 });
+        const endpointDetail = sampleEndpointDetails.find((detail) => detail.endpointSrl === endpointSrl);
+        return HttpResponse.json(endpointDetail ?? null, { status: 200 });
     }),
 ];

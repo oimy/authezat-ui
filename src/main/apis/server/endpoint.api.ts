@@ -1,17 +1,17 @@
 import { AuthezatApiRequestBuilder } from '../base/api-request.instance.ts';
-import type { Endpoint, EndpointDetail, EndpointSave } from './endpoint.model.ts';
+import type { Endpoint, EndpointDetail, EndpointDetailSave, EndpointSave } from './endpoint.model.ts';
 
 export const getEndpointsByServerSrl = AuthezatApiRequestBuilder()
     .setPath<{ serverSrl: number }>(({ serverSrl }) => `/server/servers/${serverSrl}/endpoints`)
     .setResponse<Endpoint[]>()
-    .setAudit('access')
+    .setAudit()
     .build();
 
 export const postEndpointsByServerSrl = AuthezatApiRequestBuilder()
     .setMethod('POST')
     .setPath<{ serverSrl: number }>(({ serverSrl }) => `/server/servers/${serverSrl}/endpoints/bulk`)
     .setBody<EndpointSave[]>()
-    .setAudit('create')
+    .setAudit()
     .build();
 
 export const postEndpointRole = AuthezatApiRequestBuilder()
@@ -19,7 +19,7 @@ export const postEndpointRole = AuthezatApiRequestBuilder()
     .setPath<{ endpointSrl: number; roleSrl: number }>(
         ({ endpointSrl, roleSrl }) => `/server/endpoints/${endpointSrl}/roles/${roleSrl}`,
     )
-    .setAudit('create')
+    .setAudit()
     .build();
 
 export const deleteEndpointRole = AuthezatApiRequestBuilder()
@@ -27,10 +27,18 @@ export const deleteEndpointRole = AuthezatApiRequestBuilder()
     .setPath<{ endpointSrl: number; roleSrl: number }>(
         ({ endpointSrl, roleSrl }) => `/server/endpoints/${endpointSrl}/roles/${roleSrl}`,
     )
-    .setAudit('delete')
+    .setAudit()
     .build();
 
 export const getEndpointDetail = AuthezatApiRequestBuilder()
-    .setPath<{ endpointSrl: number }>(({ endpointSrl }) => `/server/endpoints/${endpointSrl}/details`)
+    .setPath<{ endpointSrl: number }>(({ endpointSrl }) => `/server/endpoints/${endpointSrl}/detail`)
+    .setResponse<EndpointDetail | null>()
+    .build();
+
+export const putEndpointDetail = AuthezatApiRequestBuilder()
+    .setMethod('PUT')
+    .setPath<{ endpointSrl: number }>(({ endpointSrl }) => `/server/endpoints/${endpointSrl}/detail`)
+    .setBody<EndpointDetailSave>()
     .setResponse<EndpointDetail>()
+    .setAudit()
     .build();

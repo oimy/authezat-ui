@@ -1,34 +1,32 @@
-import { Server } from '@apis/server/server.model';
-import Dropdown from '@components/dropdown/index.tsx';
-import { useState } from 'react';
+import type { Server } from '@apis/server/server.model';
 
 export default function ServerSelectPartial({
     servers,
-    onSelectServer: onSelectServer,
+    selectedServer,
+    onSelectServer,
 }: {
     servers: Server[];
-    onSelectServer: (server: Server) => void;
+    selectedServer?: Server;
+    onSelectServer: (server: Server | undefined) => void;
 }) {
-    const [selectedServerSrl, setSelectedServerSrl] = useState<number>();
-
     return (
-        <article className={'w-full h-24 flex justify-start items-end'}>
-            <Dropdown
-                options={servers.map((server) => ({
-                    value: server.srl,
-                    label: server.name,
-                }))}
-                value={selectedServerSrl}
-                onSelect={(serverSrl) => {
-                    const selectedServer = servers.find((server) => server.srl === serverSrl);
-                    if (selectedServer) {
-                        setSelectedServerSrl(selectedServer.srl);
-                        onSelectServer(selectedServer);
-                    }
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-500">
+            관리 서버
+            <select
+                className="min-w-52 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-400"
+                value={selectedServer?.srl ?? ''}
+                onChange={(event) => {
+                    const server = servers.find((item) => item.srl === Number(event.target.value));
+                    onSelectServer(server);
                 }}
-                size={'large'}
-                placeholder={'서버 선택'}
-            />
-        </article>
+            >
+                <option value="">서버 선택</option>
+                {servers.map((server) => (
+                    <option key={server.srl} value={server.srl}>
+                        {server.name}
+                    </option>
+                ))}
+            </select>
+        </label>
     );
 }

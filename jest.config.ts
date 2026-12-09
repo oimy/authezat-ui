@@ -5,7 +5,7 @@ const config: Config = {
     testEnvironment: "jest-environment-jsdom",
     setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
     moduleNameMapper: {
-        "\\.(css|less|sass|scss)$": "identity-obj-proxy",
+        "\\.(css|less|sass|scss)$": "<rootDir>/src/test/styleMock.cjs",
         "\\.(gif|ttf|eot|svg|png)$": "<rootDir>/__mocks__/fileMock.js",
         "^@utils/(.*)$": "<rootDir>/src/main/utils/$1",
     },

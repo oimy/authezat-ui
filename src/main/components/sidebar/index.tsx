@@ -1,7 +1,5 @@
 import AnglesRightSvg from "@assets/icon/angles-right.svg?react";
-import clsx from "clsx";
 import { type ReactNode } from "react";
-import styles from "./index.module.scss";
 
 export default function Sidebar({
     title,
@@ -13,7 +11,7 @@ export default function Sidebar({
     children: ReactNode;
 }) {
     return (
-        <aside className={clsx(styles.sidebar)}>
+        <aside>
             <div className="w-full h-16 flex flex-row justify-start items-center p-5 gap-3">
                 <button className="small h-fit" style={{ boxShadow: "none" }} onClick={onClose}>
                     <AnglesRightSvg />

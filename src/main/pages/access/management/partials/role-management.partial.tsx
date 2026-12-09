@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import AllRoleTablePartial from './partials/all-role-table.partial';
 import InRoleTablePartial from './partials/in-role-table.partial';
 import MyRoleTablePartial from './partials/my-role-table.partial';
+import { styles } from '../tailwind';
 
 export interface BoundRole extends Role, RoleRequest {}
 
@@ -16,33 +17,45 @@ export default function RoleManagementPartial({ version }: { version: number }) 
     const [myRoles, setMyRoles] = useState<Role[]>([]);
     const [outboundRequests, setOutboundRequests] = useState<RoleRequest[]>([]);
     const [inboundRequests, setInboundRequests] = useState<RoleRequest[]>([]);
+    const [error, setError] = useState('');
 
     const { fetch: fetchGetAllRoles } = useRequest(getAllRoles);
     const { fetch: fetchGetSelfRoles } = useRequest(getSelfRoles);
     const { fetch: fetchGetOutboundRequests } = useRequest(getOutboundRequests);
     const { fetch: fetchGetInboundRoleRequests } = useRequest(getInboundRequests);
     useEffect(() => {
-        if (version < 0) return;
-
-        fetchGetAllRoles({}).then((roles) => {
-            const userRoles = roles.filter((role) => !role.name.endsWith('_SERVER'));
-            setAllRoles(userRoles);
-            setAllRoleSrlMap(userRoles.reduce((acc, role) => ({ ...acc, [role.srl]: role }), {}));
-        });
-        fetchGetSelfRoles({}).then((roles) => {
-            const serverRoles = roles.filter((role) => !role.name.endsWith('_SERVER'));
-            setMyRoles(serverRoles);
-        });
-        fetchGetOutboundRequests({ query: { accessType: 'ROLE', statuses: ['PENDING', 'REJECT'] } }).then(
-            setOutboundRequests,
-        );
-        fetchGetInboundRoleRequests({ query: { accessType: 'ROLE', status: 'PENDING' } }).then(setInboundRequests);
+        let isCurrent = true;
+        Promise.all([
+            fetchGetAllRoles({}),
+            fetchGetSelfRoles({}),
+            fetchGetOutboundRequests({ query: { accessType: 'ROLE', statuses: ['PENDING', 'REJECT'] } }),
+            fetchGetInboundRoleRequests({ query: { accessType: 'ROLE', status: 'PENDING' } }),
+        ])
+            .then(([roles, selfRoles, outbound, inbound]) => {
+                if (!isCurrent) return;
+                const userRoles = roles.filter((role) => !role.name.endsWith('_SERVER'));
+                setAllRoles(userRoles);
+                setAllRoleSrlMap(userRoles.reduce((acc, role) => ({ ...acc, [role.srl]: role }), {}));
+                setMyRoles(selfRoles.filter((role) => !role.name.endsWith('_SERVER')));
+                setOutboundRequests(outbound);
+                setInboundRequests(inbound);
+                setError('');
+            })
+            .catch(() => {
+                if (isCurrent) setError('역할 정보를 불러오지 못했습니다. 다시 시도해 주세요.');
+            });
+        return () => {
+            isCurrent = false;
+        };
     }, [fetchGetAllRoles, fetchGetInboundRoleRequests, fetchGetOutboundRequests, fetchGetSelfRoles, version]);
 
     const handleRequest = () => {
-        fetchGetOutboundRequests({ query: { accessType: 'ROLE', statuses: ['PENDING', 'REJECT'] } }).then(
-            setOutboundRequests,
-        );
+        fetchGetOutboundRequests({ query: { accessType: 'ROLE', statuses: ['PENDING', 'REJECT'] } })
+            .then((requests) => {
+                setOutboundRequests(requests);
+                setError('');
+            })
+            .catch(() => setError('보낸 요청을 새로고침하지 못했습니다.'));
     };
     const convertToBoundRole = (request: RoleRequest): BoundRole => {
         const role = allRoleSrlMap[request.roleSrl];
@@ -53,10 +66,16 @@ export default function RoleManagementPartial({ version }: { version: number }) 
     };
 
     const handleRequestAction = () => {
-        fetchGetInboundRoleRequests({ query: { accessType: 'ROLE', status: 'PENDING' } }).then(setInboundRequests);
+        fetchGetInboundRoleRequests({ query: { accessType: 'ROLE', status: 'PENDING' } })
+            .then((requests) => {
+                setInboundRequests(requests);
+                setError('');
+            })
+            .catch(() => setError('받은 요청을 새로고침하지 못했습니다.'));
     };
     return (
-        <article className="w-full grid grid-cols-3 gap-16">
+        <article className={styles.sectionGrid}>
+            {error && <p className={styles.gridError} role="alert">{error}</p>}
             <AllRoleTablePartial
                 roles={allRoles.filter(
                     (role) =>

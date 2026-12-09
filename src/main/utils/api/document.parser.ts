@@ -32,6 +32,7 @@ export class ApiDocumentParser {
     private schemaMap: Record<string, ApiSchema> = {};
 
     parseApiDocument(apiDocument: Record<string, unknown>): Api[] {
+        this.schemaMap = {};
         const apis: Api[] = [];
 
         if (!('paths' in apiDocument) || !isObject(apiDocument.paths)) {
@@ -53,9 +54,10 @@ export class ApiDocumentParser {
             }
 
             const methodParseResults = this.parseMethodMap(methodMap);
+            const processedPath = '/' + path.replace(/^\/+/, '').replaceAll('{', ':').replaceAll('}', '');
             apis.push(
                 ...methodParseResults.map((result) => ({
-                    path: path.substring(1),
+                    path: processedPath,
                     method: result.method,
                     tags: result.spec.tags,
                     summary: result.spec.summary,
@@ -74,14 +76,16 @@ export class ApiDocumentParser {
 
     parseMethodMap(methodMap: Record<string, unknown>): MethodParseResult[] {
         const parseResults: MethodParseResult[] = [];
+        const supportedMethods = new Set<RequestMethod>(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 
         Object.entries(methodMap).forEach(([method, specMap]) => {
-            if (!isObject(specMap)) {
+            const normalizedMethod = method.toUpperCase() as RequestMethod;
+            if (!supportedMethods.has(normalizedMethod) || !isObject(specMap)) {
                 return;
             }
             const specParseResult: SpecParseResult = this.parseSpecMap(specMap);
             parseResults.push({
-                method: method.toUpperCase() as RequestMethod,
+                method: normalizedMethod,
                 spec: specParseResult,
             });
         });
@@ -90,32 +94,28 @@ export class ApiDocumentParser {
     }
 
     parseSpecMap(specMap: Record<string, unknown>): SpecParseResult {
-        const tags = specMap.tags as string[];
-        const operationId = specMap.operationId as string;
-        const summary = specMap.summary as string;
-        const description = specMap.description as string;
-
-        const parameters: ApiParameter[] = specMap.parameters
-            ? (specMap.parameters as Record<string, unknown>[])
-                  .filter((param) => param.in === 'query')
-                  .map((param) => ({
-                      name: param.name as string,
-                      required: param.required as boolean,
-                      type: (param.schema as Record<string, unknown>).type as string,
-                      description: param.description as string,
-                  }))
+        const tags = Array.isArray(specMap.tags)
+            ? specMap.tags.filter((tag): tag is string => typeof tag === 'string')
             : [];
-
-        const variables: ApiVariable[] = specMap.parameters
-            ? (specMap.parameters as Record<string, unknown>[])
-                  .filter((param) => param.in === 'path')
-                  .map((param) => ({
-                      name: param.name as string,
-                      required: param.required as boolean,
-                      type: (param.schema as Record<string, unknown>).type as string,
-                      description: param.description as string,
-                  }))
-            : [];
+        const operationId = typeof specMap.operationId === 'string' ? specMap.operationId : '';
+        const summary = typeof specMap.summary === 'string' ? specMap.summary : undefined;
+        const description = typeof specMap.description === 'string' ? specMap.description : undefined;
+        const rawParameters = Array.isArray(specMap.parameters) ? specMap.parameters.filter(isObject) : [];
+        const parseParameter = (parameter: Record<string, unknown>) => {
+            const schema = isObject(parameter.schema) ? parameter.schema : {};
+            return {
+                name: typeof parameter.name === 'string' ? parameter.name : '',
+                required: parameter.required === true,
+                type: typeof schema.type === 'string' ? schema.type : 'unknown',
+                description: typeof parameter.description === 'string' ? parameter.description : undefined,
+            };
+        };
+        const parameters: ApiParameter[] = rawParameters
+            .filter((parameter) => parameter.in === 'query')
+            .map(parseParameter);
+        const variables: ApiVariable[] = rawParameters
+            .filter((parameter) => parameter.in === 'path')
+            .map(parseParameter);
 
         const requestBodies: ApiRequestBody[] =
             specMap.requestBody && isObject(specMap.requestBody) && 'content' in specMap.requestBody
@@ -124,17 +124,16 @@ export class ApiDocumentParser {
                           if (
                               !isObject(requestSchemaMap) ||
                               !('schema' in requestSchemaMap) ||
-                              !isObject(requestSchemaMap.schema) ||
-                              !('$ref' in requestSchemaMap.schema) ||
-                              !(typeof requestSchemaMap.schema.$ref === 'string')
+                              !isObject(requestSchemaMap.schema)
                           ) {
                               return;
                           }
 
-                          const schemaName = requestSchemaMap.schema.$ref.replace('#/components/schemas/', '');
+                          const schema = this.parseSchema(requestSchemaMap.schema);
+                          if (!schema) return;
                           return {
                               contentType,
-                              schema: this.schemaMap[schemaName],
+                              schema,
                           };
                       })
                       .filter((body) => body !== undefined)
@@ -156,39 +155,22 @@ export class ApiDocumentParser {
                               if (!isObject(schemaMap) || !('schema' in schemaMap) || !isObject(schemaMap.schema)) {
                                   return {
                                       status: parseInt(status),
-                                      description: descriptionMap.description as string,
+                                      description:
+                                          typeof descriptionMap.description === 'string'
+                                              ? descriptionMap.description
+                                              : '',
                                       contentType,
                                   };
                               }
 
-                              let schemaName = '';
-                              let type = '';
-                              if (
-                                  'items' in schemaMap.schema &&
-                                  isObject(schemaMap.schema.items) &&
-                                  '$ref' in schemaMap.schema.items &&
-                                  typeof schemaMap.schema.items.$ref === 'string'
-                              ) {
-                                  type = schemaMap.schema.type as string;
-                                  schemaName = schemaMap.schema.items.$ref.replace('#/components/schemas/', '');
-                              } else if ('$ref' in schemaMap.schema && typeof schemaMap.schema.$ref === 'string') {
-                                  type = 'object';
-                                  schemaName = schemaMap.schema.$ref.replace('#/components/schemas/', '');
-                              }
-
-                              if (!schemaName) {
-                                  return {
-                                      status: parseInt(status),
-                                      description: descriptionMap.description as string,
-                                      contentType,
-                                  };
-                              }
+                              const schema = this.parseSchema(schemaMap.schema);
                               return {
                                   status: parseInt(status),
-                                  description: descriptionMap.description as string,
+                                  description:
+                                      typeof descriptionMap.description === 'string' ? descriptionMap.description : '',
                                   contentType,
-                                  type,
-                                  schema: this.schemaMap[schemaName],
+                                  type: schema?.type,
+                                  schema,
                               };
                           });
                       })
@@ -209,108 +191,42 @@ export class ApiDocumentParser {
 
     initSchemaMap(schemaMap: Record<string, unknown>) {
         Object.entries(schemaMap).forEach(([schemaName, propertyMap]) => {
-            if (!isObject(propertyMap) || this.hasNestedSchema(propertyMap)) {
-                return;
-            }
-
-            const type = propertyMap.type as string;
-            if (!isObject(propertyMap.properties)) {
-                return;
-            }
-            const parsedPropertyMap: Record<string, unknown> = this.parseSchemaPropertyMap(propertyMap.properties);
+            if (!isObject(propertyMap)) return;
             this.schemaMap[schemaName] = {
                 name: schemaName,
-                type,
-                propertyMap: parsedPropertyMap,
-            };
-        });
-        Object.entries(schemaMap).forEach(([schemaName, propertyMap]) => {
-            if (!isObject(propertyMap) || !this.hasNestedSchema(propertyMap)) {
-                return;
-            }
-
-            const type = propertyMap.type as string;
-            if (!isObject(propertyMap.properties)) {
-                return;
-            }
-            const parsedPropertyMap: Record<string, unknown> = this.parseNestedSchemaPropertyMap(
-                propertyMap.properties,
-            );
-            this.schemaMap[schemaName] = {
-                name: schemaName,
-                type,
-                propertyMap: parsedPropertyMap,
+                type: typeof propertyMap.type === 'string' ? propertyMap.type : 'object',
+                propertyMap: isObject(propertyMap.properties) ? propertyMap.properties : {},
             };
         });
     }
 
-    hasNestedSchema(propertyMap: Record<string, unknown>): boolean {
-        return Object.values(propertyMap.properties as Record<string, unknown>).some(
-            (fieldMap) =>
-                isObject(fieldMap) &&
-                'items' in fieldMap &&
-                isObject(fieldMap.items) &&
-                '$ref' in fieldMap.items &&
-                typeof fieldMap.items.$ref === 'string',
-        );
-    }
+    private parseSchema(rawSchema: Record<string, unknown>): ApiSchema | undefined {
+        const isArray = rawSchema.type === 'array';
+        const source = isArray && isObject(rawSchema.items) ? rawSchema.items : rawSchema;
 
-    parseSchemaPropertyMap(propertyMap: Record<string, unknown>): Record<string, unknown> {
-        const parsedPropertyMap: Record<string, unknown> = {};
+        if (typeof source.$ref === 'string') {
+            const schemaName = source.$ref.replace('#/components/schemas/', '');
+            const referencedSchema = this.schemaMap[schemaName];
+            if (!referencedSchema) {
+                return {
+                    name: schemaName,
+                    type: isArray ? 'array' : 'object',
+                    propertyMap: { $ref: source.$ref },
+                };
+            }
+            return {
+                ...referencedSchema,
+                type: isArray ? 'array' : referencedSchema.type,
+            };
+        }
 
-        Object.entries(propertyMap).forEach(([name, fieldMap]) => {
-            if (!isObject(fieldMap)) {
-                parsedPropertyMap[name] = fieldMap;
-                return;
-            }
-            if (!('items' in fieldMap) || !isObject(fieldMap.items) || !('$ref' in fieldMap.items)) {
-                parsedPropertyMap[name] = fieldMap;
-                return;
-            }
-            if (typeof fieldMap.items.$ref !== 'string') {
-                parsedPropertyMap[name] = fieldMap;
-                return;
-            }
-        });
-
-        return parsedPropertyMap;
-    }
-
-    parseNestedSchemaPropertyMap(propertyMap: Record<string, unknown>): Record<string, unknown> {
-        const parsedPropertyMap: Record<string, unknown> = {};
-
-        Object.entries(propertyMap).forEach(([name, fieldMap]) => {
-            if (!isObject(fieldMap)) {
-                parsedPropertyMap[name] = fieldMap;
-                return;
-            }
-            if (!('items' in fieldMap) || !isObject(fieldMap.items) || !('$ref' in fieldMap.items)) {
-                parsedPropertyMap[name] = fieldMap;
-                return;
-            }
-            if (typeof fieldMap.items.$ref !== 'string') {
-                parsedPropertyMap[name] = fieldMap;
-                return;
-            }
-
-            const schemaName: string = fieldMap.items.$ref.replace('#/components/schemas/', '');
-            const nestedSchemaMap = this.schemaMap[schemaName];
-            console.log(nestedSchemaMap);
-            if (
-                !isObject(nestedSchemaMap) ||
-                !('propertyMap' in nestedSchemaMap) ||
-                !isObject(nestedSchemaMap.propertyMap)
-            ) {
-                parsedPropertyMap[name] = fieldMap;
-                return;
-            }
-
-            if (fieldMap.type === 'array') {
-                parsedPropertyMap[name] = [this.parseSchemaPropertyMap(nestedSchemaMap.propertyMap)];
-                return;
-            }
-            parsedPropertyMap[name] = this.parseSchemaPropertyMap(nestedSchemaMap.propertyMap);
-        });
-        return parsedPropertyMap;
+        if (!isArray && !isObject(rawSchema.properties) && typeof rawSchema.type !== 'string') {
+            return undefined;
+        }
+        return {
+            name: typeof rawSchema.title === 'string' ? rawSchema.title : isArray ? 'Array item' : 'Inline schema',
+            type: typeof rawSchema.type === 'string' ? rawSchema.type : 'object',
+            propertyMap: isObject(source.properties) ? source.properties : {},
+        };
     }
 }

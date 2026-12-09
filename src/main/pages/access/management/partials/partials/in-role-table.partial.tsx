@@ -1,8 +1,9 @@
 import { patchApproveRequest, patchRejectRequest } from '@apis/access/role-request.api';
 import SearchSvg from '@assets/icon/search.svg?react';
 import useRequest from '@hooks/use-request';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { BoundRole } from '../role-management.partial';
+import { styles } from '../../tailwind';
 
 export default function InRoleTablePartial({
     inboundRoles,
@@ -11,92 +12,105 @@ export default function InRoleTablePartial({
     inboundRoles: BoundRole[];
     onAction: () => void;
 }) {
-    const [selectedRoleSrls, setSelectedRoleSrls] = useState<number[]>([]);
-    const [selectedRole, setSelectedRole] = useState<BoundRole | undefined>();
-    const [reason, setReason] = useState<string>('');
+    const [query, setQuery] = useState('');
+    const [expandedRequest, setExpandedRequest] = useState<number>();
+    const [error, setError] = useState('');
+    const { fetch: fetchPatchApproveRequest, loading: isApproving } = useRequest(patchApproveRequest);
+    const { fetch: fetchPatchRejectRequest, loading: isRejecting } = useRequest(patchRejectRequest);
+    const visibleRequests = useMemo(() => {
+        const normalizedQuery = query.trim().toLowerCase();
+        return inboundRoles.filter(
+            (request) =>
+                request.name.toLowerCase().includes(normalizedQuery) ||
+                request.userName?.toLowerCase().includes(normalizedQuery),
+        );
+    }, [inboundRoles, query]);
 
-    const { fetch: fetchPatchApproveRequest } = useRequest(patchApproveRequest);
-    const { fetch: fetchPatchRejectRequest } = useRequest(patchRejectRequest);
-
-    const handleApprove = (role: BoundRole) => {
-        fetchPatchApproveRequest({ path: { requestSrl: role.srl } }).then(onAction);
-    };
-    const handleReject = (role: BoundRole) => {
-        fetchPatchRejectRequest({ path: { requestSrl: role.srl } }).then(onAction);
+    const handleAction = async (request: BoundRole, action: 'approve' | 'reject') => {
+        try {
+            if (action === 'approve') {
+                await fetchPatchApproveRequest({ path: { requestSrl: request.srl } });
+            } else {
+                await fetchPatchRejectRequest({ path: { requestSrl: request.srl } });
+            }
+            setExpandedRequest(undefined);
+            setError('');
+            onAction();
+        } catch {
+            setError('요청을 처리하지 못했습니다. 다시 시도해 주세요.');
+        }
     };
 
     return (
-        <div>
-            <div className="flex justify-between items-center">
-                <span className="text-xl">들어온 요청</span>
-                <div className="w-60 relative">
-                    <SearchSvg className="absolute left-3" style={{ top: 'calc(50% - 10px)' }} />
-                    <input className="small w-60 pl-9!" type="text" placeholder="이름 검색..." />
+        <section className={styles.panel}>
+            <header className={styles.panelHeader}>
+                <div>
+                    <h2>받은 요청</h2>
+                    <p>접근 요청을 검토하고 승인하거나 거절합니다.</p>
                 </div>
-            </div>
-            <table className="w-full">
-                <thead>
-                    <tr>
-                        <th>&nbsp;</th>
-                        <th className="w-0">&nbsp;</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {inboundRoles.map((role) => (
-                        <>
-                            <tr
-                                key={role.srl}
-                                className="cursor-pointer hover:bg-gray-100"
-                                onClick={() => {
-                                    if (selectedRoleSrls.includes(role.srl)) {
-                                        setSelectedRoleSrls(selectedRoleSrls.filter((srl) => srl !== role.srl));
-                                    } else {
-                                        setSelectedRoleSrls((prev) => [...prev, role.srl]);
-                                    }
-                                }}
-                            >
-                                <td className="pl-2">{role.name}</td>
-                                <td className="pr-2 text-right">
-                                    <span className="py-0.5 px-2.5 text-sm whitespace-nowrap">
-                                        {role.userName || '알 수 없음'}
-                                    </span>
-                                </td>
-                            </tr>
-                            {selectedRoleSrls.includes(role.srl) && (
-                                <>
-                                    <tr>
-                                        <td colSpan={2}>
-                                            <textarea
-                                                className="mb-1 bg-gray-100"
-                                                value={role.content}
-                                                disabled
-                                                readOnly
-                                            />
-                                            <textarea
-                                                placeholder="거절 시 사유를 작성해주세요..."
-                                                value={reason}
-                                                onChange={(e) => setReason(e.target.value)}
-                                            />
-                                            <div className="w-full grid grid-cols-2 gap-3 mt-1">
-                                                <button className="small is-green" onClick={() => handleApprove(role)}>
-                                                    승인하기
-                                                </button>
-                                                <button
-                                                    className="small is-red"
-                                                    onClick={() => handleReject(role)}
-                                                    disabled={!reason}
-                                                >
-                                                    거절하기
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </>
-                            )}
-                        </>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+                <span className={styles.count}>{visibleRequests.length}</span>
+            </header>
+            <label className={styles.search}>
+                <SearchSvg aria-hidden="true" />
+                <input
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="역할 또는 사용자 검색"
+                    aria-label="역할 또는 사용자 검색"
+                />
+            </label>
+            {error && <p className={styles.error} role="alert">{error}</p>}
+            <ul className={styles.list}>
+                {visibleRequests.map((request) => (
+                    <li key={request.srl}>
+                        <button
+                            type="button"
+                            className={`${styles.item} ${styles.itemButton} ${
+                                expandedRequest === request.srl ? styles.itemSelected : ''
+                            }`}
+                            aria-expanded={expandedRequest === request.srl}
+                            onClick={() =>
+                                setExpandedRequest((current) => (current === request.srl ? undefined : request.srl))
+                            }
+                        >
+                            <span className={styles.itemMain}>
+                                <span className={styles.itemName}>{request.name}</span>
+                                <span className={styles.itemCaption}>{request.userName || '알 수 없는 사용자'}</span>
+                            </span>
+                            <span className={`${styles.status} ${styles.statusPending}`}>승인 대기</span>
+                        </button>
+                        {expandedRequest === request.srl && (
+                            <div className={styles.detail}>
+                                <p>{request.content}</p>
+                                {request.reason && <p>요청 사유: {request.reason}</p>}
+                                <div className={styles.actionGroup}>
+                                    <button
+                                        type="button"
+                                        className={`${styles.actionButton} ${styles.actionPrimary}`}
+                                        disabled={isApproving || isRejecting}
+                                        onClick={() => handleAction(request, 'approve')}
+                                    >
+                                        승인
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={`${styles.actionButton} ${styles.actionDanger}`}
+                                        disabled={isApproving || isRejecting}
+                                        onClick={() => handleAction(request, 'reject')}
+                                    >
+                                        거절
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </li>
+                ))}
+                {visibleRequests.length === 0 && (
+                    <li className={styles.empty}>
+                        {query ? '검색 결과가 없습니다.' : '대기 중인 요청이 없습니다.'}
+                    </li>
+                )}
+            </ul>
+        </section>
     );
 }

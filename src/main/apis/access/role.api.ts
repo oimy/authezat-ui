@@ -14,12 +14,12 @@ export const getAllRoles = AuthezatApiRequestBuilder()
 export const getSelfRoles = AuthezatApiRequestBuilder()
     .setPath(() => `/access/roles/self`)
     .setResponse<Role[]>()
-    .setAudit('access')
+    .setAudit()
     .build();
 
 export const postRole = AuthezatApiRequestBuilder()
     .setMethod('POST')
     .setPath(() => `/access/roles`)
     .setBody<RoleSave>()
-    .setAudit('create')
+    .setAudit()
     .build();

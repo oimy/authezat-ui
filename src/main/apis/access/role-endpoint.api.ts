@@ -5,5 +5,5 @@ export const postRoleEndpoint = AuthezatApiRequestBuilder()
     .setMethod('POST')
     .setPath(() => `/access/role-endpoints`)
     .setBody<RoleEndpointSave>()
-    .setAudit('create')
+    .setAudit()
     .build();

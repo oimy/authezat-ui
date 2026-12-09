@@ -1,8 +1,14 @@
 import { EdgeApiRequestBuilder } from '@apis/base/api-request.instance';
-import { Sign } from './signin.model';
+import { Session, Sign } from './signin.model';
 
-export const postSignin = EdgeApiRequestBuilder()
+export const postSignIn = EdgeApiRequestBuilder()
     .setMethod('POST')
-    .setPath(() => `/auth/signin`)
+    .setPath(() => `/sign/user/in`)
     .setBody<Sign>()
+    .setResponse<Session>()
+    .build();
+
+export const postSignOut = EdgeApiRequestBuilder()
+    .setMethod('POST')
+    .setPath(() => `/sign/user/out`)
     .build();

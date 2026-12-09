@@ -1,4 +1,4 @@
-@use "@css/base/_color" as color;
+@use '@css/base/_color' as color;
 
 .bg-green-pastel {
     background-color: color.$pastel-green;
@@ -10,6 +10,10 @@
 
 .bg-dark {
     background-color: color.$solid-dark;
+}
+
+.bg-mist {
+    background-color: #fbfbfb;
 }
 
 .text-gray-777 {

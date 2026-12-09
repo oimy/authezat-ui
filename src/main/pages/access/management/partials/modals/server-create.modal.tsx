@@ -1,94 +1,76 @@
 import { postServer } from '@apis/server/server.api';
 import useRequest from '@hooks/use-request';
-import { SubmitEvent, useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { styles } from '../../tailwind';
 
 export default function ServerCreateModal({ onCreate, onCancel }: { onCreate: () => void; onCancel: () => void }) {
-    const [name, setName] = useState<string>('');
-    const [version, setVersion] = useState<number>(1);
-    const [url, setUrl] = useState<string>('');
+    const [name, setName] = useState('');
+    const [version, setVersion] = useState(1);
+    const [url, setUrl] = useState('');
+    const [error, setError] = useState('');
+    const { fetch: fetchPostServer, loading } = useRequest(postServer);
+    const isValidName = /^[a-z][a-z0-9_]*$/.test(name);
 
-    const { fetch: fetchPostServer } = useRequest(postServer);
-    const handleCreate = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        fetchPostServer({ body: { name, version, url } }).then(onCreate).catch(onCancel);
-    };
-    const validateName = (): boolean => {
-        if (!name) {
-            return false;
+    const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!isValidName || version < 1 || !url.trim()) return;
+        try {
+            await fetchPostServer({ body: { name, version, url: url.trim() } });
+            onCreate();
+        } catch {
+            setError('서버를 생성하지 못했습니다. 다시 시도해 주세요.');
         }
-        return /^[a-z_]+$/.test(name);
     };
 
     return (
-        <div className="w-full flex flex-col">
-            <p className="text-center font-medium mb-3">역할 생성</p>
-            <ul className="font-light text-sm text-gray-700">
-                <li>이름은 소문자 원칙이며, 이름 + 버전은 고유해야 합니다.</li>
-                <li>서버를 생성하면, 이름(대문자) + '_SERVER' 역할이 자동으로 생성됩니다.</li>
-                <li>생성된 서버 역할은 본인에게 자동으로 할당됩니다.</li>
-                <li>서버 정보는 자동으로 라우팅 서버에 등록되어 사용됩니다.</li>
-                <li>서버 정보는 수정하기 어려우니 신중하게 작성해주시길 바랍니다.</li>
+        <div className={styles.modalContent}>
+            <h2 className={styles.modalHeader}>서버 등록</h2>
+            <ul className={styles.modalIntro}>
+                <li>서버 이름은 소문자로 입력하고, 이름과 버전은 고유해야 합니다.</li>
+                <li>서버 전용 역할은 생성 후 자동으로 만들어집니다.</li>
+                <li>기본 주소는 HTTP 또는 HTTPS URL을 입력하세요.</li>
             </ul>
-            <form className="flex flex-col gap-7" onSubmit={handleCreate}>
-                <table className="w-full">
-                    <thead>
-                        <tr>
-                            <th className="w-20">&nbsp;</th>
-                            <th>&nbsp;</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>이름</td>
-                            <td>
-                                <input
-                                    className="w-full small"
-                                    type="text"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value.toLowerCase().replace(' ', '_'))}
-                                    required
-                                />
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>버전</td>
-                            <td>
-                                <input
-                                    className="w-full small"
-                                    type="number"
-                                    min={1}
-                                    value={version}
-                                    onChange={(e) => setVersion(parseInt(e.target.value))}
-                                    required
-                                />
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>기본 주소</td>
-                            <td>
-                                <input
-                                    className="w-full small"
-                                    type="url"
-                                    value={url}
-                                    onChange={(e) => setUrl(e.target.value)}
-                                    required
-                                />
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-                <div className="w-full grid grid-cols-2 gap-3">
-                    <button className="small is-green" type="submit" disabled={!validateName()}>
-                        생성하기
-                    </button>
+            <form className={styles.modalForm} onSubmit={handleCreate}>
+                <label className={styles.field}>
+                    서버 이름
+                    <input
+                        type="text"
+                        value={name}
+                        onChange={(event) => setName(event.target.value.toLowerCase().replace(/\s+/g, '_'))}
+                        placeholder="예: content_api"
+                        required
+                    />
+                </label>
+                <label className={styles.field}>
+                    버전
+                    <input
+                        type="number"
+                        min={1}
+                        step={1}
+                        value={version}
+                        onChange={(event) => setVersion(Number(event.target.value))}
+                        required
+                    />
+                </label>
+                <label className={styles.field}>
+                    기본 주소
+                    <input
+                        type="url"
+                        value={url}
+                        onChange={(event) => setUrl(event.target.value)}
+                        placeholder="https://api.example.com"
+                        required
+                    />
+                </label>
+                {error && <p className={styles.error} role="alert">{error}</p>}
+                <div className={styles.modalActions}>
+                    <button type="button" className={styles.actionButton} onClick={onCancel}>취소</button>
                     <button
-                        className="small is-red"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            onCancel();
-                        }}
+                        type="submit"
+                        className={`${styles.actionButton} ${styles.actionPrimary}`}
+                        disabled={!isValidName || version < 1 || !url.trim() || loading}
                     >
-                        취소하기
+                        {loading ? '등록 중…' : '서버 등록'}
                     </button>
                 </div>
             </form>

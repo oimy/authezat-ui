@@ -1,12 +1,10 @@
 import ThinkingFaceSvg from "@assets/icon/thinking-face.svg?react";
-import clsx from "clsx";
-import styles from "./index.module.scss";
 
 export default function NotFoundPage() {
     return (
         <section className="h-full">
             <article className="h-full flex flex-col flex-center gap-10">
-                <p className={clsx(styles.shake)}>
+                <p className="animate-shake">
                     <ThinkingFaceSvg width={256} />
                 </p>
                 <p className="text-2xl font-light pb-10">여기는 찾을 수 없어요</p>

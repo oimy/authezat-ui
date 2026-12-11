@@ -11,6 +11,7 @@ function App() {
         <ToastProvider>
             <BrowserRouter>
                 <Routes>
+                    <Route path="/hello" element={<span>hello, authezat!</span>} />
                     <Route
                         path="/auth/signin"
                         element={

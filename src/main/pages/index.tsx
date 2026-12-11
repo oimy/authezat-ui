@@ -1,7 +1,7 @@
 import Header from '@components/header/index.tsx';
 import Menu from '@components/menu/index.tsx';
 import type { ReactNode } from 'react';
-import { ROUTE_MILESTONES } from '../../routes.ts';
+import { ROUTE_MILESTONES } from '../../routes.tsx';
 import useMount from '../hooks/use-mount.ts';
 
 export default function Page({ title, children }: { title: string; children: ReactNode }) {

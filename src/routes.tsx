@@ -9,8 +9,6 @@ import AccountManagementPage from '@pages/account';
 import HomePage from '@pages/home';
 import type { ReactNode } from 'react';
 import EndpointPage from './main/pages/server/endpoint';
-import VaultApplicationPage from './main/pages/vault/application';
-import VaultAppRolePage from './main/pages/vault/approle';
 
 export interface RouteMilestone {
     title: string;
@@ -74,23 +72,6 @@ export const ROUTE_MILESTONES: RouteMilestone[] = [
         path: '/account',
         page: <AccountManagementPage />,
         icon: ClipboardUserSvg,
-        width: 25,
-        height: 25,
-    },
-    {
-        title: 'Vault App',
-        path: '/vault/application',
-        page: <VaultApplicationPage />,
-        icon: ClipboardUserSvg,
-        hasSeparator: true,
-        width: 25,
-        height: 25,
-    },
-    {
-        title: 'AppRole',
-        path: '/vault/approle',
-        page: <VaultAppRolePage />,
-        icon: QrcodeSvg,
         width: 25,
         height: 25,
     },

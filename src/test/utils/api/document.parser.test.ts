@@ -1,5 +1,5 @@
 import { ApiDocumentParser } from '@utils/api/document.parser';
-import referenceApiDocument from '../../../../authezat-api-doc.json';
+import referenceApiDocument from '../../../../.doc/authezat-api-doc.json';
 import apiDocumentJson from './files/sample-api-doc.json';
 
 describe('parseApiDocument', () => {
